@@ -350,7 +350,7 @@
 <div class="wrap">
   <header class="page">
     <h1>Imagem entre colchetes</h1>
-    <p>Envie uma foto, marque os detalhes que a janela vai mostrar e exporte, com a foto ou com a janela transparente para trocar a imagem no Google Slides.</p>
+    <p>A foto fica parada atrás do fundo e a janela passeia por ela: passa pelos detalhes que você marcar, abre mostrando a imagem inteira e fecha de novo. Exporte com a foto ou com a janela transparente, para trocar a imagem no Google Slides.</p>
   </header>
 
   <div class="app-grid">
@@ -366,7 +366,7 @@
           <div class="pt-wrap"><img id="thumb" alt="Imagem enviada"><div class="points-layer" id="pointsLayer"></div></div>
           <div class="drop-hint" id="dropHint">Solte a imagem aqui</div>
         </div>
-        <p class="hint-text" id="pointsHint">Clique na imagem para marcar os detalhes que a janela vai mostrar (olhos, boca, um brinco…). Clique num número para tirar.</p>
+        <p class="hint-text" id="pointsHint">Clique na imagem para marcar, em ordem, os lugares por onde a janela passa (olhos, boca, um brinco…). Clique num número para tirar.</p>
         <div class="row-between">
           <span class="sub-note" id="pointsCount"></span>
           <button type="button" class="link-btn" id="btnClearPoints">Limpar marcações</button>
@@ -397,32 +397,32 @@
       <div class="field-group">
         <h2>Janela</h2>
         <div class="slider-row">
-          <div class="top"><span>Tamanho da janela nos detalhes</span><b id="smallVal">22%</b></div>
-          <input type="range" id="smallSlider" min="0.1" max="0.45" step="0.01" value="0.22">
+          <div class="top"><span>Tamanho da janela aberta</span><b id="largeVal">74%</b></div>
+          <input type="range" id="largeSlider" min="0.4" max="0.85" step="0.01" value="0.74">
         </div>
         <div class="slider-row">
-          <div class="top"><span>Tamanho da janela aberta</span><b id="largeVal">62%</b></div>
-          <input type="range" id="largeSlider" min="0.35" max="0.8" step="0.01" value="0.62">
-        </div>
-        <div class="slider-row">
-          <div class="top"><span>Aproximação nos detalhes</span><b id="zoomVal">4.0×</b></div>
-          <input type="range" id="zoomSlider" min="1.5" max="8" step="0.1" value="4">
+          <div class="top"><span>Tamanho da janela fechada</span><b id="smallVal">33%</b></div>
+          <input type="range" id="smallSlider" min="0.15" max="0.6" step="0.01" value="0.33">
         </div>
       </div>
 
       <div class="field-group">
         <h2>Tempo</h2>
         <div class="slider-row">
-          <div class="top"><span>Tempo em cada detalhe</span><b id="detailVal">0.6s</b></div>
-          <input type="range" id="detailSlider" min="200" max="1500" step="50" value="600">
+          <div class="top"><span>Parada em cada detalhe</span><b id="detailVal">0.4s</b></div>
+          <input type="range" id="detailSlider" min="0" max="2000" step="50" value="400">
+        </div>
+        <div class="slider-row">
+          <div class="top"><span>Deslocamento entre detalhes</span><b id="travelVal">0.7s</b></div>
+          <input type="range" id="travelSlider" min="300" max="2000" step="50" value="700">
         </div>
         <div class="slider-row">
           <div class="top"><span>Abrir e fechar a janela</span><b id="moveVal">0.6s</b></div>
           <input type="range" id="moveSlider" min="300" max="1500" step="50" value="600">
         </div>
         <div class="slider-row">
-          <div class="top"><span>Tempo com a imagem inteira</span><b id="fullVal">1.5s</b></div>
-          <input type="range" id="fullSlider" min="300" max="4000" step="100" value="1500">
+          <div class="top"><span>Tempo com a janela aberta</span><b id="fullVal">0.6s</b></div>
+          <input type="range" id="fullSlider" min="0" max="4000" step="100" value="600">
         </div>
       </div>
 
@@ -658,7 +658,7 @@
     pointsCount: $('pointsCount'), pointsHint: $('pointsHint'), btnClearPoints: $('btnClearPoints'),
     paletteGrid: $('paletteGrid'), presetRow: $('presetRow'), customW: $('customW'), customH: $('customH'),
     smallSlider: $('smallSlider'), smallVal: $('smallVal'), largeSlider: $('largeSlider'), largeVal: $('largeVal'),
-    zoomSlider: $('zoomSlider'), zoomVal: $('zoomVal'),
+    travelSlider: $('travelSlider'), travelVal: $('travelVal'),
     detailSlider: $('detailSlider'), detailVal: $('detailVal'), moveSlider: $('moveSlider'), moveVal: $('moveVal'),
     fullSlider: $('fullSlider'), fullVal: $('fullVal'),
     stage: $('stage'), btnRestart: $('btnRestart'), btnPlayPause: $('btnPlayPause'),
@@ -693,16 +693,17 @@
   var source = null;          // canvas holding the (downscaled) picture
   var usingPlaceholder = true;
   var points = [];            // [{x,y}] 0..1 over the picture
-  var AUTO_POINTS = [{ x: 0.32, y: 0.36 }, { x: 0.68, y: 0.34 }, { x: 0.5, y: 0.62 }, { x: 0.25, y: 0.7 }];
+  // Default route (same as the reference): top right -> left -> lower middle -> [opens] -> top middle
+  var AUTO_POINTS = [{ x: 0.78, y: 0.3 }, { x: 0.22, y: 0.32 }, { x: 0.5, y: 0.66 }, { x: 0.5, y: 0.22 }];
   var MAX_POINTS = 8;
 
   function getMode() { return document.querySelector('input[name="mode"]:checked').value; }
   function getCfg() {
     return {
-      small: parseFloat(els.smallSlider.value),
-      large: parseFloat(els.largeSlider.value),
-      zoom: parseFloat(els.zoomSlider.value),
+      small: parseFloat(els.smallSlider.value),   // closed window, as a share of the open one
+      large: parseFloat(els.largeSlider.value),   // open window, as a share of the canvas width
       detail: parseInt(els.detailSlider.value, 10),
+      travel: parseInt(els.travelSlider.value, 10),
       move: parseInt(els.moveSlider.value, 10),
       full: parseInt(els.fullSlider.value, 10)
     };
@@ -798,85 +799,101 @@
   });
 
   // ---- geometry ----
+  // The photo never moves or zooms: it sits behind the background, filling the area of the
+  // open window. The window is a cut-out that travels over it, opens to show it all, and closes.
   function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-  // Crop of the picture shown when the window is open: the whole picture, cut to the window's shape.
-  function fullView(aspect) {
-    var iw = source.width, ih = source.height;
-    var w, h;
-    if (iw / ih > aspect) { h = ih; w = ih * aspect; } else { w = iw; h = iw / aspect; }
-    return { cx: iw / 2, cy: ih / 2, w: w };
+  // Open window rect (the picture's area) in pixels, sized so the brackets fit on the canvas.
+  function openRect(W, H, cfg) {
+    var aspect = W / H, ww = W * cfg.large, wh = ww / aspect;
+    var bh = wh / (1 - 2 * V_PAD), bw = bh / BRACKET.cells * BRACKET.width;
+    var k = Math.min(1, (H * 0.92) / bh, (W * 0.96) / (ww + 2 * bw));
+    ww *= k; wh *= k;
+    return { x: (W - ww) / 2, y: (H - wh) / 2, w: ww, h: wh };
   }
-  // Crop around one marked detail, `drift` (0..1) adds a slow push-in while it holds.
-  function detailView(p, aspect, zoom, drift) {
-    var f = fullView(aspect);
-    var w = f.w / (zoom * (1 + 0.06 * drift)), h = w / aspect;
-    var cx = clamp(p.x * source.width, w / 2, source.width - w / 2);
-    var cy = clamp(p.y * source.height, h / 2, source.height - h / 2);
-    return { cx: cx, cy: cy, w: w };
+  // Where the photo is drawn: covering the open window, centred.
+  function photoRect(L) {
+    var iw = source.width, ih = source.height, sc = Math.max(L.w / iw, L.h / ih);
+    var w = iw * sc, h = ih * sc;
+    return { x: L.x + (L.w - w) / 2, y: L.y + (L.h - h) / 2, w: w, h: h };
   }
-  function mixView(a, b, t) {
-    return { cx: a.cx + (b.cx - a.cx) * t, cy: a.cy + (b.cy - a.cy) * t, w: Math.exp(Math.log(a.w) + (Math.log(b.w) - Math.log(a.w)) * t) };
+  // A marked point on the photo -> window centre on the canvas (kept inside the photo area),
+  // as fractions of the canvas so the same route works at any export size.
+  function pointToCanvas(p, W, H, cfg) {
+    var L = openRect(W, H, cfg), P = photoRect(L);
+    var sw = L.w * cfg.small, sh = L.h * cfg.small;
+    var x = clamp(P.x + p.x * P.w, L.x + sw / 2, L.x + L.w - sw / 2);
+    var y = clamp(P.y + p.y * P.h, L.y + sh / 2, L.y + L.h - sh / 2);
+    return { x: x / W, y: y / H };
   }
 
-  // Timeline: every detail (hard cuts) -> window opens to the whole picture -> holds -> closes
-  // back on the first detail. It ends where it starts, so it loops cleanly in a presentation.
+  // Timeline, like the reference: stop at each detail and glide to the next; after the
+  // middle detail the window glides to the centre while opening, stays open, closes, and
+  // carries on. The last detail glides back to the first, so the loop is seamless.
   function buildTimeline() {
-    var cfg = getCfg(), pts = activePoints(), segs = [], t = 0;
-    function push(type, dur, extra) { var s = { type: type, start: t, dur: dur }; for (var k in extra) s[k] = extra[k]; segs.push(s); t += dur; }
-    pts.forEach(function (p, i) { push('detail', cfg.detail, { i: i }); });
-    push('open', cfg.move, { from: pts.length - 1 });
-    push('full', cfg.full, {});
-    push('close', cfg.move, { to: 0 });
+    var cfg = getCfg(), pts = activePoints(), segs = [], t = 0, n = pts.length;
+    var openAfter = Math.min(n - 1, Math.floor(n / 2)); // 4 stops: opens after the 3rd, like the reference
+    function push(type, dur, extra) { if (dur <= 0) return; var s = { type: type, start: t, dur: dur }; for (var k in extra) s[k] = extra[k]; segs.push(s); t += dur; }
+    for (var i = 0; i < n; i++) {
+      var next = (i + 1) % n;
+      push('hold', cfg.detail, { a: i });
+      if (i === openAfter) {
+        push('open', cfg.move, { a: i });
+        push('full', cfg.full, {});
+        push('close', cfg.move, {});
+        push('travel', cfg.travel, { a: 'c', b: next });
+      } else if (next !== i) {
+        push('travel', cfg.travel, { a: i, b: next });
+      }
+    }
+    if (!segs.length) push('full', 500, {});
     return { segs: segs, total: t, cfg: cfg, pts: pts };
   }
 
-  // State at time t: window size (share of canvas width) + crop of the picture.
-  function stateAt(tl, t, aspect) {
+  // Window at time t: centre (fractions of the canvas) and open amount (0 closed .. 1 open).
+  function stateAt(tl, t, W, H) {
     var cfg = tl.cfg, seg = tl.segs[tl.segs.length - 1];
     t = clamp(t, 0, tl.total);
     for (var i = 0; i < tl.segs.length; i++) { if (t < tl.segs[i].start + tl.segs[i].dur) { seg = tl.segs[i]; break; } }
-    var f = clamp((t - seg.start) / seg.dur, 0, 1);
-    var full = fullView(aspect);
-    if (seg.type === 'detail') return { size: cfg.small, view: detailView(tl.pts[seg.i], aspect, cfg.zoom, f) };
-    if (seg.type === 'full') return { size: cfg.large, view: full };
-    var e = easeInOutCubic(f);
-    if (seg.type === 'open') {
-      return { size: cfg.small + (cfg.large - cfg.small) * e, view: mixView(detailView(tl.pts[seg.from], aspect, cfg.zoom, 1), full, e) };
-    }
-    return { size: cfg.large + (cfg.small - cfg.large) * e, view: mixView(full, detailView(tl.pts[seg.to], aspect, cfg.zoom, 0), e) };
+    var f = clamp((t - seg.start) / seg.dur, 0, 1), e = easeInOutCubic(f);
+    var C = { x: 0.5, y: 0.5 };
+    function P(k) { return k === 'c' ? C : pointToCanvas(tl.pts[k], W, H, cfg); }
+    function mix(a, b, u) { return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }; }
+    if (seg.type === 'hold') return { c: P(seg.a), open: 0 };
+    if (seg.type === 'travel') return { c: mix(P(seg.a), P(seg.b), e), open: 0 };
+    if (seg.type === 'open') return { c: mix(P(seg.a), C, e), open: e };
+    if (seg.type === 'close') return { c: C, open: 1 - e };
+    return { c: C, open: 1 };
   }
 
-  // Draw one frame. mode 'image' = picture in the window, 'hole' = window left transparent.
-  function render(g, W, H, st, mode) {
-    var aspect = W / H;
-    var ww = W * st.size, wh = ww / aspect;
-    // keep the window (with its brackets) inside the canvas on very wide or tall formats
-    var bh = wh / (1 - 2 * V_PAD);
-    var cell = bh / BRACKET.cells, bw = cell * BRACKET.width;
-    var maxBh = H * 0.92, maxW = W * 0.96;
-    var k = Math.min(1, maxBh / bh, maxW / (ww + 2 * bw));
-    ww *= k; wh *= k; bh *= k; cell *= k; bw *= k;
-    var cx = W / 2, cy = H / 2;
+  // Draw one frame. mode 'image' = photo seen through the window, 'hole' = window left transparent.
+  function render(g, W, H, st, mode, cfg) {
+    cfg = cfg || getCfg();
+    var L = openRect(W, H, cfg);
+    var sizeK = cfg.small + (1 - cfg.small) * st.open;
+    var ww = L.w * sizeK, wh = L.h * sizeK;
+    var cx = st.c.x * W, cy = st.c.y * H;
     var x0 = cx - ww / 2, y0 = cy - wh / 2;
+    var bh = wh / (1 - 2 * V_PAD), cell = bh / BRACKET.cells, bw = cell * BRACKET.width;
 
     g.clearRect(0, 0, W, H);
     g.fillStyle = palette.bg;
     g.fillRect(0, 0, W, H);
-
     if (mode === 'hole') {
       g.clearRect(x0, y0, ww, wh);
     } else {
-      var v = st.view, vh = v.w / aspect;
+      var Pr = photoRect(L);
+      g.save();
+      g.beginPath(); g.rect(x0, y0, ww, wh); g.clip();
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      g.drawImage(source, v.cx - v.w / 2, v.cy - vh / 2, v.w, vh, x0, y0, ww, wh);
+      g.drawImage(source, Pr.x, Pr.y, Pr.w, Pr.h);
+      g.restore();
     }
 
     var stem = cell * BRACKET.stem, arm = cell * BRACKET.arm, top = cy - bh / 2;
     g.fillStyle = palette.bracket;
-    // left bracket: arm tips line up with the picture's edge
-    var lx = x0 - bw;
+    var lx = x0 - bw;   // arm tips line up with the window's edge
     g.fillRect(lx, top, stem, bh);
     g.fillRect(lx, top, bw, arm);
     g.fillRect(lx, top + bh - arm, bw, arm);
@@ -925,14 +942,14 @@
   var pct = function (v) { return Math.round(v * 100) + '%'; }, secs = function (v) { return (v / 1000).toFixed(1) + 's'; };
   bindSlider(els.smallSlider, els.smallVal, pct, true);
   bindSlider(els.largeSlider, els.largeVal, pct, true);
-  bindSlider(els.zoomSlider, els.zoomVal, function (v) { return v.toFixed(1) + '×'; }, true);
+  bindSlider(els.travelSlider, els.travelVal, secs, true);
   bindSlider(els.detailSlider, els.detailVal, secs, true);
   bindSlider(els.moveSlider, els.moveVal, secs, true);
   bindSlider(els.fullSlider, els.fullVal, secs, true);
 
   var MODE_HINTS = {
     image: 'A foto vai junto no arquivo. Para o Google Slides, use o GIF (Inserir › Imagem). O vídeo precisa estar no Google Drive.',
-    hole: 'A janela sai vazada: no Google Slides, coloque o GIF por cima da sua foto (Organizar › Ordem › Trazer para frente) e ajuste a foto por trás da janela. Nesse modo a janela só abre e fecha, sem os cortes de detalhe; por isso não há vídeo (o Slides não aceita vídeo transparente).'
+    hole: 'A janela sai vazada. No Google Slides: baixe também a “Janela aberta (PNG)” para usar de guia, coloque sua foto ocupando a área da janela aberta, ponha o GIF por cima (Organizar › Ordem › Trazer para frente) e o GIF passeia sobre a sua foto. Não há vídeo nesse modo porque o Slides não aceita vídeo transparente.'
   };
   function syncMode() {
     var m = getMode();
@@ -961,7 +978,7 @@
         if (player.t >= timeline.total) player.t = player.t % timeline.total; // loops, like it will in Slides
       } else player.last = null;
       var W = els.stage.width, H = els.stage.height;
-      render(ctx, W, H, stateAt(timeline, player.t, W / H), getMode());
+      render(ctx, W, H, stateAt(timeline, player.t, W, H), getMode(), timeline.cfg);
       els.playerTime.textContent = fmtTime(player.t) + ' / ' + fmtTime(timeline.total);
       els.playerProgressFill.style.width = (clamp(player.t / timeline.total, 0, 1) * 100) + '%';
     }
@@ -1002,7 +1019,7 @@
   els.btnPngOpen.addEventListener('click', async function () {
     var c = document.createElement('canvas'); c.width = els.stage.width; c.height = els.stage.height;
     var tl = buildTimeline();
-    render(c.getContext('2d'), c.width, c.height, { size: tl.cfg.large, view: fullView(c.width / c.height) }, getMode());
+    render(c.getContext('2d'), c.width, c.height, { c: { x: 0.5, y: 0.5 }, open: 1 }, getMode(), tl.cfg);
     saveFile(baseName() + '-aberta.png', await canvasBlob(c));
   });
 
@@ -1016,7 +1033,7 @@
       var tl = buildTimeline(), n = Math.max(1, Math.round(tl.total / (1000 / fps)));
       var off = document.createElement('canvas'); off.width = W; off.height = H;
       var g = off.getContext('2d', { willReadFrequently: true });
-      function frameData(i) { render(g, W, H, stateAt(tl, i * 1000 / fps, W / H), mode); return g.getImageData(0, 0, W, H).data; }
+      function frameData(i) { render(g, W, H, stateAt(tl, i * 1000 / fps, W, H), mode, tl.cfg); return g.getImageData(0, 0, W, H).data; }
 
       var hist = new Map(), step = Math.max(1, Math.floor(W * H / 20000));
       var sampleEvery = Math.max(1, Math.floor(n / 40));
@@ -1063,7 +1080,7 @@
       var mimes = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
       var mime = mimes.find(function (m) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m); }) || '';
       var ext = mime.indexOf('mp4') === 0 ? 'mp4' : 'webm';
-      render(ctx, W, H, stateAt(tl, 0, W / H), 'image');
+      render(ctx, W, H, stateAt(tl, 0, W, H), 'image', tl.cfg);
       var rec = new MediaRecorder(els.stage.captureStream(fps), mime ? { mimeType: mime, videoBitsPerSecond: 12e6 } : undefined);
       var chunks = [];
       rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
@@ -1073,7 +1090,7 @@
       await new Promise(function (resolve) {
         function step(now) {
           var el = now - start;
-          render(ctx, W, H, stateAt(tl, el, W / H), 'image');
+          render(ctx, W, H, stateAt(tl, el, W, H), 'image', tl.cfg);
           setProgress(true, Math.min(1, el / tl.total), 'Gravando ' + (el / 1000).toFixed(1) + 's / ' + (tl.total / 1000).toFixed(1) + 's');
           if (el < tl.total) requestAnimationFrame(step); else resolve();
         }

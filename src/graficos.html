@@ -257,7 +257,6 @@ table.data .dim{opacity:.4}
                 <label class="check" data-types="pie donut"><input type="checkbox" id="c-sort" data-k="sortDesc">Maior primeiro</label>
                 <label class="check" data-types="line"><input type="checkbox" id="c-sum" data-k="showSummary">Valor em destaque</label>
                 <label class="check" data-types="line"><input type="checkbox" id="c-area" data-k="area">Preencher área</label>
-                <label class="check" data-types="gauge"><input type="checkbox" id="c-ul" data-k="underline">Sublinhar número</label>
               </div>
             </div>
           </details>
@@ -445,7 +444,7 @@ function base(){
     valueStyle:'header', valueFont:'serif', rules:true, colorBy:'category',
     showValues:true, showLegend:false, showAxis:true, grid:false, showCategory:false,
     pillStyle:'outlined', pillSize:9, thick:0.42, gthick:0.055, rotation:0, roundCaps:true, sortDesc:false,
-    centerValue:'', centerLabel:'', gauge:{ value:'50', max:'100', text:'', label:'' }, underline:true,
+    centerValue:'', centerLabel:'', gauge:{ value:'50', max:'100', text:'', label:'' },
     kpi:{ value:'', caption:'', tag:'' },
     prefix:'', suffix:'', decimals:0, locale:'pt-BR', showSummary:true, deltaLabel:'', area:false,
     exportScale:2,
@@ -910,7 +909,6 @@ DRAW.gauge = (ctx,c,P,b,u) => {
   const hasL = c.gauge.label && c.gauge.label.trim();
   const ty = cy + s*(hasL ? 0.22 : 0.33);
   ctx.fillStyle = col(c,P,0); ctx.textAlign = 'center'; ctx.fillText(txt, cx, ty);
-  if (c.underline){ ctx.strokeStyle = col(c,P,1); ctx.lineWidth = Math.max(1.5, s*0.016); ctx.beginPath(); ctx.moveTo(cx - tw/2, ty + s*0.03); ctx.lineTo(cx + tw/2, ty + s*0.03); ctx.stroke(); }
   if (hasL){ const ls = fit(ctx, z=>sansF(c,z,500), c.gauge.label, 2.8*u, r*1.4); ctx.fillStyle = P.ink; ctx.fillText(c.gauge.label, cx, ty + s*0.12 + ls*2.2); }
   ctx.textAlign = 'left';
 };
