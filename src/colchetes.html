@@ -174,6 +174,18 @@
     text-transform:uppercase;
   }
 
+  .pal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .pal-card{
+    display:flex;flex-direction:column;gap:6px;padding:6px 6px 7px;
+    border:1px solid var(--border);border-radius:10px;background:var(--surface-sunken);
+    color:var(--text-muted);cursor:pointer;text-align:left;
+    font-family:'DM Sans','IBM Plex Sans', sans-serif;font-size:12px;
+  }
+  .pal-card:hover{color:var(--text);}
+  .pal-card[aria-checked="true"]{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus);color:var(--text);}
+  .pal-card:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+  .pal-strip{display:flex;height:22px;border-radius:5px;overflow:hidden;}
+  .pal-strip span{flex:1;}
   .preset-row{display:flex;flex-wrap:wrap;gap:6px;}
   .preset-btn{
     font-family:'DM Sans','IBM Plex Sans', sans-serif;
@@ -334,7 +346,7 @@
 <div class="wrap">
   <header class="page">
     <h1>Estúdio Colchetes</h1>
-    <p>Escreva as palavras, escolha as cores dos colchetes, do texto e do fundo — o layout se ajusta sozinho. Exporte como GIF ou vídeo quando estiver pronto.</p>
+    <p>Escreva as palavras e escolha uma combinação de cores — o layout se ajusta sozinho. Exporte como GIF ou vídeo quando estiver pronto.</p>
   </header>
 
   <div class="app-grid">
@@ -351,27 +363,7 @@ ATRATIVIDADE</textarea>
 
       <div class="field-group">
         <h2>Cores</h2>
-        <div class="color-row">
-          <span class="name">Colchetes</span>
-          <div class="swatch-input">
-            <input type="color" id="colorBracketPicker" value="#0B1B3F">
-            <input type="text" id="colorBracketHex" value="#0B1B3F" maxlength="7">
-          </div>
-        </div>
-        <div class="color-row">
-          <span class="name">Texto</span>
-          <div class="swatch-input">
-            <input type="color" id="colorTextPicker" value="#0B1B3F">
-            <input type="text" id="colorTextHex" value="#0B1B3F" maxlength="7">
-          </div>
-        </div>
-        <div class="color-row">
-          <span class="name">Fundo</span>
-          <div class="swatch-input">
-            <input type="color" id="colorBgPicker" value="#C8E1F5">
-            <input type="text" id="colorBgHex" value="#C8E1F5" maxlength="7">
-          </div>
-        </div>
+        <div class="pal-grid" id="paletteGrid" role="radiogroup" aria-label="Combinação de cores"></div>
       </div>
 
       <div class="field-group">
@@ -391,22 +383,10 @@ ATRATIVIDADE</textarea>
       </div>
 
       <div class="field-group">
-        <h2>Tipografia e colchetes</h2>
-        <div class="slider-row">
-          <div class="top"><span>Espaço entre colchetes e palavra</span><b id="paddingVal">0.30</b></div>
-          <input type="range" id="paddingSlider" min="0.05" max="0.6" step="0.01" value="0.30">
-        </div>
-        <div class="slider-row">
-          <div class="top"><span>Espessura dos colchetes</span><b id="thicknessVal">0.055</b></div>
-          <input type="range" id="thicknessSlider" min="0.02" max="0.12" step="0.005" value="0.055">
-        </div>
+        <h2>Colchetes</h2>
         <div class="slider-row">
           <div class="top"><span>Altura dos colchetes</span><b id="bracketHeightVal">1.35</b></div>
           <input type="range" id="bracketHeightSlider" min="1.0" max="1.8" step="0.02" value="1.35">
-        </div>
-        <div class="slider-row">
-          <div class="top"><span>Espaçamento entre letras</span><b id="trackingVal">0.01</b></div>
-          <input type="range" id="trackingSlider" min="0" max="0.12" step="0.005" value="0.01">
         </div>
       </div>
 
@@ -430,8 +410,8 @@ ATRATIVIDADE</textarea>
         <h2>Abertura e fechamento</h2>
         <label class="checkbox-row"><input type="checkbox" id="introToggle" checked> Colchetes abrem revelando o texto (e fecham do mesmo jeito, ao final)</label>
         <div class="slider-row">
-          <div class="top"><span>Duração da abertura/fechamento</span><b id="introVal">0.9s</b></div>
-          <input type="range" id="introSlider" min="300" max="2000" step="50" value="900">
+          <div class="top"><span>Duração da abertura/fechamento</span><b id="introVal">0.5s</b></div>
+          <input type="range" id="introSlider" min="300" max="2000" step="50" value="500">
         </div>
       </div>
 
@@ -648,23 +628,12 @@ ATRATIVIDADE</textarea>
   var els = {
     words: document.getElementById('wordsInput'),
     uppercase: document.getElementById('uppercaseToggle'),
-    colorBracketPicker: document.getElementById('colorBracketPicker'),
-    colorBracketHex: document.getElementById('colorBracketHex'),
-    colorTextPicker: document.getElementById('colorTextPicker'),
-    colorTextHex: document.getElementById('colorTextHex'),
-    colorBgPicker: document.getElementById('colorBgPicker'),
-    colorBgHex: document.getElementById('colorBgHex'),
+    paletteGrid: document.getElementById('paletteGrid'),
     presetRow: document.getElementById('presetRow'),
     customW: document.getElementById('customW'),
     customH: document.getElementById('customH'),
-    paddingSlider: document.getElementById('paddingSlider'),
-    paddingVal: document.getElementById('paddingVal'),
-    thicknessSlider: document.getElementById('thicknessSlider'),
-    thicknessVal: document.getElementById('thicknessVal'),
     bracketHeightSlider: document.getElementById('bracketHeightSlider'),
     bracketHeightVal: document.getElementById('bracketHeightVal'),
-    trackingSlider: document.getElementById('trackingSlider'),
-    trackingVal: document.getElementById('trackingVal'),
     holdSlider: document.getElementById('holdSlider'),
     holdVal: document.getElementById('holdVal'),
     speedSelect: document.getElementById('speedSelect'),
@@ -750,21 +719,40 @@ ATRATIVIDADE</textarea>
     };
   }
 
+  // Fixed rules: 0.30 em between word and brackets, no extra letter-spacing.
+  var FIXED_PADDING = 0.30;
+  var FIXED_TRACKING = 0;
+
+  // Bracket silhouette (fixed): measured on a grid where the default-height
+  // bracket is 9 cells tall. Thick stem, thin arms; stroke sizes stay the
+  // same when the height changes, only the stem gets longer or shorter.
+  var BRACKET = { cells: 9, stem: 0.532, arm: 0.192, width: 1.418, defaultHeight: 1.35 };
+
   function getStyle() {
     return {
-      padding: parseFloat(els.paddingSlider.value),
-      thickness: parseFloat(els.thicknessSlider.value),
+      padding: FIXED_PADDING,
       bracketHeight: parseFloat(els.bracketHeightSlider.value),
-      tracking: parseFloat(els.trackingSlider.value)
+      tracking: FIXED_TRACKING
     };
   }
 
+  // Palette combinations. strip = colours as shown on the card;
+  // bg / bracket / text = how they are applied.
+  var C = { night: '#0D1A40', blue: '#096AC9', light: '#C6E3F5', cream: '#FFF9EF', tint1: '#9CC1E8', tint2: '#6CA3DE' };
+  var PALETTES = [
+    { id: 'camazuleno', name: 'Camazuleno night', strip: [C.night, C.blue, C.light], bg: C.night, bracket: C.blue, text: C.light },
+    { id: 'baunilha', name: 'Baunilha ink', strip: [C.cream, C.blue, C.night], bg: C.cream, bracket: C.blue, text: C.night },
+    { id: 'full', name: 'Full palette', strip: [C.night, C.blue, C.light, C.cream], bg: C.night, bracket: C.blue, text: C.cream },
+    { id: 'hortensia', name: 'Hortênsia air', strip: [C.cream, C.light, C.blue], bg: C.cream, bracket: C.light, text: C.blue },
+    { id: 'ceruleo-tints', name: 'Cerúleo tints', strip: [C.tint1, C.tint2, C.blue], bg: C.tint1, bracket: C.tint2, text: C.blue },
+    { id: 'deep', name: 'Deep blue', strip: [C.night, C.blue], bg: C.night, bracket: C.blue, text: C.blue },
+    { id: 'soft', name: 'Soft morning', strip: [C.cream, C.light, C.tint1], bg: C.cream, bracket: C.light, text: C.tint1 },
+    { id: 'ceruleo-light', name: 'Cerúleo to light', strip: [C.blue, C.light, C.cream], bg: C.blue, bracket: C.light, text: C.cream }
+  ];
+  var currentPalette = PALETTES[0];
+
   function getColors() {
-    return {
-      bracket: els.colorBracketHex.value,
-      text: els.colorTextHex.value,
-      bg: els.colorBgHex.value
-    };
+    return { bracket: currentPalette.bracket, text: currentPalette.text, bg: currentPalette.bg };
   }
 
   function getCanvasSize() {
@@ -818,18 +806,20 @@ ATRATIVIDADE</textarea>
     });
 
     var padding0 = style.padding * REF;
-    var thickness0 = style.thickness * REF;
-    var tick0 = thickness0 * 2.6;
-    var bracketBlockW0 = tick0 + thickness0 * 0.5;
-
-    var combinedW0 = maxWordW0 + 2 * (padding0 + bracketBlockW0);
-    var fontSizeByWidth = REF * (availW / combinedW0);
 
     ctx.font = REF + "px " + FONT_STACK;
     var tm = ctx.measureText('Hg[]');
     var textTop0 = tm.actualBoundingBoxAscent || REF * 0.72;
     var textBottom0 = tm.actualBoundingBoxDescent || REF * 0.22;
     var textHeight0 = (textTop0 + textBottom0) * style.bracketHeight;
+    var cell0 = (textTop0 + textBottom0) * BRACKET.defaultHeight / BRACKET.cells;
+    var stem0 = cell0 * BRACKET.stem;
+    var arm0 = cell0 * BRACKET.arm;
+    var bracketBlockW0 = cell0 * BRACKET.width;
+
+    var combinedW0 = maxWordW0 + 2 * (padding0 + bracketBlockW0);
+    var fontSizeByWidth = REF * (availW / combinedW0);
+
     var fontSizeByHeight = REF * (availH / textHeight0);
 
     var fontSize = Math.min(fontSizeByWidth, fontSizeByHeight);
@@ -844,8 +834,8 @@ ATRATIVIDADE</textarea>
       fontSize: fontSize,
       wordWidths: wordWidths,
       padding: padding0 * scale,
-      thickness: Math.max(1.5, thickness0 * scale),
-      tick: tick0 * scale,
+      stem: Math.max(1.5, stem0 * scale),
+      arm: Math.max(1, arm0 * scale),
       bracketBlockW: bracketBlockW0 * scale,
       bracketHalfHeight: (textTop0 + textBottom0) * style.bracketHeight * scale / 2,
       textMidY: size.h / 2 + (textTop0 - textBottom0) * scale * 0.08
@@ -853,18 +843,16 @@ ATRATIVIDADE</textarea>
     return layoutCache;
   }
 
-  function drawBracket(ctx, innerX, midY, halfH, thickness, tick, color, side) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = thickness;
-    ctx.lineJoin = 'miter';
-    ctx.lineCap = 'butt';
-    ctx.beginPath();
-    var outerX = side === 'left' ? innerX - tick : innerX + tick;
-    ctx.moveTo(innerX, midY - halfH);
-    ctx.lineTo(outerX, midY - halfH);
-    ctx.lineTo(outerX, midY + halfH);
-    ctx.lineTo(innerX, midY + halfH);
-    ctx.stroke();
+  // innerX = tip of the arms (side facing the word). Outer edges sit at midY ± halfH.
+  function drawBracket(ctx, innerX, midY, halfH, layout, color, side) {
+    var w = layout.bracketBlockW, stem = layout.stem, arm = layout.arm;
+    var x0 = side === 'left' ? innerX - w : innerX;
+    var stemX = side === 'left' ? x0 : innerX + w - stem;
+    var top = midY - halfH, h = halfH * 2;
+    ctx.fillStyle = color;
+    ctx.fillRect(stemX, top, stem, h);
+    ctx.fillRect(x0, top, w, arm);
+    ctx.fillRect(x0, top + h - arm, w, arm);
   }
 
   // =========================================================
@@ -949,7 +937,7 @@ ATRATIVIDADE</textarea>
     targetCtx.fillRect(0, 0, targetW, targetH);
 
     var finalHalfGap = (layout.wordWidths[frame.refWord] || 0) / 2 + layout.padding;
-    var minGap = layout.thickness * 1.5;
+    var minGap = layout.stem * 1.2;
     var halfGap = minGap + (finalHalfGap - minGap) * Math.max(0, frame.bracketScale);
     var cx = targetW / 2;
     var midY = layout.textMidY;
@@ -958,8 +946,8 @@ ATRATIVIDADE</textarea>
       targetCtx.save();
       if (frame.clip) {
         var clipHalfGap = minGap + (finalHalfGap - minGap) * Math.max(0, Math.min(1, frame.bracketScale));
-        var top = midY - layout.bracketHalfHeight + layout.thickness * 0.5;
-        var bottom = midY + layout.bracketHalfHeight - layout.thickness * 0.5;
+        var top = midY - layout.bracketHalfHeight + layout.arm;
+        var bottom = midY + layout.bracketHalfHeight - layout.arm;
         targetCtx.beginPath();
         targetCtx.rect(cx - clipHalfGap, top, clipHalfGap * 2, bottom - top);
         targetCtx.clip();
@@ -971,8 +959,8 @@ ATRATIVIDADE</textarea>
       targetCtx.restore();
     }
 
-    drawBracket(targetCtx, cx - halfGap, midY, layout.bracketHalfHeight, layout.thickness, layout.tick, colors.bracket, 'left');
-    drawBracket(targetCtx, cx + halfGap, midY, layout.bracketHalfHeight, layout.thickness, layout.tick, colors.bracket, 'right');
+    drawBracket(targetCtx, cx - halfGap, midY, layout.bracketHalfHeight, layout, colors.bracket, 'left');
+    drawBracket(targetCtx, cx + halfGap, midY, layout.bracketHalfHeight, layout, colors.bracket, 'right');
   }
 
   // ---- player ----
@@ -1040,23 +1028,28 @@ ATRATIVIDADE</textarea>
   }
 
   // ---- input wiring ----
-  function syncColorPair(picker, hex) {
-    picker.addEventListener('input', function () { hex.value = picker.value.toUpperCase(); relayout(); });
-    hex.addEventListener('change', function () {
-      var v = hex.value.trim();
-      if (/^#?[0-9a-fA-F]{6}$/.test(v)) {
-        if (v[0] !== '#') v = '#' + v;
-        hex.value = v.toUpperCase();
-        picker.value = v;
-        relayout();
-      } else {
-        hex.value = picker.value.toUpperCase();
-      }
-    });
-  }
-  syncColorPair(els.colorBracketPicker, els.colorBracketHex);
-  syncColorPair(els.colorTextPicker, els.colorTextHex);
-  syncColorPair(els.colorBgPicker, els.colorBgHex);
+  PALETTES.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pal-card';
+    b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', p === currentPalette ? 'true' : 'false');
+    b.dataset.id = p.id;
+    var strip = document.createElement('div');
+    strip.className = 'pal-strip';
+    p.strip.forEach(function (c) { var sw = document.createElement('span'); sw.style.background = c; strip.appendChild(sw); });
+    var label = document.createElement('span');
+    label.textContent = p.name;
+    b.appendChild(strip); b.appendChild(label);
+    els.paletteGrid.appendChild(b);
+  });
+  els.paletteGrid.addEventListener('click', function (e) {
+    var btn = e.target.closest('.pal-card');
+    if (!btn) return;
+    currentPalette = PALETTES.filter(function (p) { return p.id === btn.dataset.id; })[0] || PALETTES[0];
+    Array.prototype.forEach.call(els.paletteGrid.children, function (b) { b.setAttribute('aria-checked', b === btn ? 'true' : 'false'); });
+    relayout();
+  });
 
   els.words.addEventListener('input', relayout);
   els.uppercase.addEventListener('change', relayout);
@@ -1083,10 +1076,7 @@ ATRATIVIDADE</textarea>
       relayout();
     });
   }
-  bindSlider(els.paddingSlider, els.paddingVal, function (v) { return v.toFixed(2); });
-  bindSlider(els.thicknessSlider, els.thicknessVal, function (v) { return v.toFixed(3); });
   bindSlider(els.bracketHeightSlider, els.bracketHeightVal, function (v) { return v.toFixed(2); });
-  bindSlider(els.trackingSlider, els.trackingVal, function (v) { return v.toFixed(3); });
   bindSlider(els.holdSlider, els.holdVal, function (v) { return (v / 1000).toFixed(1) + 's'; });
   bindSlider(els.introSlider, els.introVal, function (v) { return (v / 1000).toFixed(1) + 's'; });
 
