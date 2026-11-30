@@ -8,6 +8,7 @@ SHIM = '<script>(function(){try{var P=window.parent;if(P!==window&&!("claude" in
 APPS = [
     ('colchetes', 'colchetes.html', '<style>.in-suite header.page{display:none}.in-suite body{padding-block-start:20px}</style>'),
     ('graficos', 'graficos.html', ''),
+    ('imagem', 'imagem.html', '<style>.in-suite header.page{display:none}.in-suite body{padding-block-start:20px}</style>'),
 ]
 os.makedirs(os.path.join(ROOT, 'build'), exist_ok=True)
 out = {}

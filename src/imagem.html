@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Imagem entre colchetes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=DM+Sans:opsz,wght@9..40,400..600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+
+:root{
+    --bg:#F1F2F4;
+    --surface:#FFFFFF;
+    --surface-sunken:#E8EAED;
+    --border:#DDE0E5;
+    --text:#15171B;
+    --text-muted:#666B73;
+    --accent:#1F3A63;
+    --accent-contrast:#FFFFFF;
+    --focus:#3E6BB0;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141519;
+      --surface:#1C1E23;
+      --surface-sunken:#111318;
+      --border:#2C2F36;
+      --text:#EEEFF2;
+      --text-muted:#9AA0AA;
+      --accent:#8FB0E0;
+      --accent-contrast:#101521;
+      --focus:#8FB0E0;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#141519;
+    --surface:#1C1E23;
+    --surface-sunken:#111318;
+    --border:#2C2F36;
+    --text:#EEEFF2;
+    --text-muted:#9AA0AA;
+    --accent:#8FB0E0;
+    --accent-contrast:#101521;
+    --focus:#8FB0E0;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'DM Sans','IBM Plex Sans', system-ui, sans-serif;
+    padding-inline:20px;
+    padding-block:28px 60px;
+  }
+  .wrap{max-width:1180px;margin-inline:auto;}
+
+  header.page{margin-bottom:24px;}
+  header.page h1{
+    font-family:'Tenor Sans', 'Century Gothic', sans-serif;
+    font-size:clamp(26px,3.4vw,34px);
+    margin:0 0 6px;
+    letter-spacing:0.01em;
+    font-weight:400;
+  }
+  header.page p{
+    margin:0;
+    color:var(--text-muted);
+    font-size:14.5px;
+    max-width:60ch;
+  }
+
+  .app-grid{
+    display:grid;
+    grid-template-columns:360px 1fr;
+    gap:20px;
+    align-items:start;
+  }
+  @media (max-width:900px){
+    .app-grid{grid-template-columns:1fr;}
+    .preview-panel{order:-1;}
+  }
+
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:20px;
+  }
+
+  .controls-panel{display:flex;flex-direction:column;gap:22px;}
+
+  .field-group{display:flex;flex-direction:column;gap:10px;}
+  .field-group h2{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--text-muted);
+    margin:0;
+    font-weight:600;
+  }
+
+  label.sub{font-size:12.5px;color:var(--text-muted);display:block;margin-bottom:4px;}
+
+  textarea#wordsInput{
+    width:100%;
+    min-height:104px;
+    resize:vertical;
+    background:var(--surface-sunken);
+    border:1px solid var(--border);
+    border-radius:8px;
+    color:var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    padding:10px 12px;
+    line-height:1.5;
+  }
+  textarea#wordsInput:focus-visible, input:focus-visible, select:focus-visible, button:focus-visible{
+    outline:2px solid var(--focus);
+    outline-offset:1px;
+  }
+
+  .checkbox-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);}
+  .checkbox-row input{accent-color:var(--accent);}
+
+  .color-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .color-row .name{font-size:13.5px;}
+  .swatch-input{display:flex;align-items:center;gap:8px;}
+  .swatch-input input[type="color"]{
+    width:30px;height:30px;border-radius:7px;border:1px solid var(--border);
+    padding:0;background:none;cursor:pointer;
+  }
+  .swatch-input input[type="text"]{
+    width:82px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    background:var(--surface-sunken);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--text);
+    padding:5px 7px;
+    text-transform:uppercase;
+  }
+
+  .pal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .pal-card{
+    display:flex;flex-direction:column;gap:6px;padding:6px 6px 7px;
+    border:1px solid var(--border);border-radius:10px;background:var(--surface-sunken);
+    color:var(--text-muted);cursor:pointer;text-align:left;
+    font-family:'DM Sans','IBM Plex Sans', sans-serif;font-size:12px;
+  }
+  .pal-card:hover{color:var(--text);}
+  .pal-card[aria-checked="true"]{border-color:var(--focus);box-shadow:0 0 0 1px var(--focus);color:var(--text);}
+  .pal-card:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+  .pal-strip{display:flex;height:22px;border-radius:5px;overflow:hidden;}
+  .pal-strip span{flex:1;}
+  .preset-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .preset-btn{
+    font-family:'DM Sans','IBM Plex Sans', sans-serif;
+    font-size:12px;
+    padding:6px 10px;
+    border-radius:20px;
+    border:1px solid var(--border);
+    background:var(--surface-sunken);
+    color:var(--text);
+    cursor:pointer;
+  }
+  .preset-btn[aria-pressed="true"]{
+    background:var(--accent);
+    color:var(--accent-contrast);
+    border-color:var(--accent);
+  }
+  .custom-dims{display:flex;align-items:center;gap:8px;margin-top:2px;}
+  .custom-dims input[type="number"]{
+    width:72px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    background:var(--surface-sunken);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--text);
+    padding:6px 7px;
+  }
+  .custom-dims span{color:var(--text-muted);font-size:12px;}
+
+  .slider-row{display:flex;flex-direction:column;gap:4px;}
+  .slider-row .top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-muted);}
+  .slider-row .top b{color:var(--text);font-family:'IBM Plex Mono', monospace;font-weight:500;}
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:4px;border-radius:2px;
+    background:var(--border);
+    accent-color:var(--accent);
+  }
+
+  select{
+    width:100%;
+    background:var(--surface-sunken);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:8px;
+    padding:8px 10px;
+    font-family:'DM Sans','IBM Plex Sans', sans-serif;
+    font-size:13px;
+  }
+
+  .preview-panel{display:flex;flex-direction:column;gap:16px;}
+  .canvas-frame{
+    background:
+      linear-gradient(45deg,var(--surface-sunken) 25%,transparent 25%) 0 0/16px 16px,
+      linear-gradient(-45deg,var(--surface-sunken) 25%,transparent 25%) 0 0/16px 16px,
+      linear-gradient(45deg,transparent 75%,var(--surface-sunken) 75%) 0 0/16px 16px,
+      linear-gradient(-45deg,transparent 75%,var(--surface-sunken) 75%) 0 0/16px 16px,
+      var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #stage{
+    width:100%;
+    height:auto;
+    display:block;
+    border-radius:4px;
+    max-width:100%;
+  }
+
+  .export-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+  button.primary{
+    font-family:'DM Sans','IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    background:var(--accent);
+    color:var(--accent-contrast);
+    border:none;
+    border-radius:9px;
+    padding:11px 18px;
+    cursor:pointer;
+  }
+  button.primary:disabled{opacity:0.55;cursor:not-allowed;}
+  button.secondary{
+    font-family:'DM Sans','IBM Plex Sans', sans-serif;
+    font-weight:500;
+    font-size:13.5px;
+    background:transparent;
+    color:var(--text);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:10px 16px;
+    cursor:pointer;
+  }
+  button.secondary:disabled{opacity:0.5;cursor:not-allowed;}
+
+  .meta-line{font-size:12.5px;color:var(--text-muted);}
+  .meta-line b{color:var(--text);font-family:'IBM Plex Mono', monospace;font-weight:500;}
+
+  .player-bar{display:flex;align-items:center;gap:10px;}
+  .player-btn{
+    width:34px;height:34px;flex:0 0 auto;
+    border-radius:50%;
+    border:1px solid var(--border);
+    background:var(--surface-sunken);
+    color:var(--text);
+    font-size:13px;
+    line-height:1;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .player-btn-main{
+    background:var(--accent);
+    color:var(--accent-contrast);
+    border-color:var(--accent);
+    font-size:12px;
+  }
+  .player-progress{flex:1 1 auto;}
+  .player-progress-track{
+    height:4px;border-radius:2px;background:var(--surface-sunken);overflow:hidden;
+  }
+  .player-progress-fill{height:100%;width:0%;background:var(--accent);}
+  .player-time{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-muted);
+    white-space:nowrap;
+    min-width:84px;
+    text-align:right;
+  }
+
+  .progress-wrap{
+    display:none;
+    flex-direction:column;
+    gap:6px;
+  }
+  .progress-wrap.active{display:flex;}
+  .progress-track{
+    height:6px;
+    border-radius:3px;
+    background:var(--surface-sunken);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:var(--accent);
+    transition:width .12s linear;
+  }
+  .progress-label{font-size:12px;color:var(--text-muted);font-family:'IBM Plex Mono', monospace;}
+
+  .status-note{font-size:12.5px;color:var(--text-muted);min-height:16px;}
+
+  .upload-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .file-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;cursor:pointer;
+    font:600 13.5px 'DM Sans','IBM Plex Sans',sans-serif;background:var(--accent);color:var(--accent-contrast);
+    border-radius:9px;padding:9px 16px;}
+  .file-btn:focus-within{outline:2px solid var(--focus);outline-offset:2px;}
+  .file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .sub-note{font-size:12px;color:var(--text-muted);}
+  .hint-text{margin:0;font-size:12.5px;line-height:1.45;color:var(--text-muted);}
+  .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:18px;}
+  .link-btn{background:none;border:0;padding:0;color:var(--focus);font:500 12.5px 'DM Sans',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
+  .points-box{position:relative;border:1px solid var(--border);border-radius:10px;background:var(--surface-sunken);overflow:hidden;cursor:crosshair;line-height:0;}
+  [hidden]{display:none!important}
+  .points-box{display:flex;justify-content:center;}
+  .pt-wrap{position:relative;display:inline-block;max-width:100%;}
+  .points-box img{display:block;max-width:100%;max-height:320px;width:auto;height:auto;}
+  .points-box:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
+  .points-layer{position:absolute;inset:0;pointer-events:none;}
+  .pt{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;
+      border:2px solid #fff;background:#096AC9;color:#fff;font:600 11.5px/1 'DM Sans',sans-serif;cursor:pointer;
+      box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:0;}
+  .pt:hover{background:#B2452F;}
+  .drop-hint{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:rgba(9,106,201,.82);color:#fff;font:600 14px/1.2 'DM Sans',sans-serif;}
+  .points-box.dragging .drop-hint{display:flex;}
+  .seg{display:flex;border:1px solid var(--border);border-radius:10px;padding:3px;background:var(--surface-sunken);gap:3px;}
+  .seg label{flex:1;cursor:pointer;}
+  .seg input{position:absolute;opacity:0;pointer-events:none;}
+  .seg span{display:block;text-align:center;padding:8px 10px;border-radius:7px;font-size:13px;color:var(--text-muted);}
+  .seg input:checked + span{background:var(--accent);color:var(--accent-contrast);}
+  .seg input:focus-visible + span{outline:2px solid var(--focus);}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media (max-width:520px){.two-col{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page">
+    <h1>Imagem entre colchetes</h1>
+    <p>Envie uma foto, marque os detalhes que a janela vai mostrar e exporte, com a foto ou com a janela transparente para trocar a imagem no Google Slides.</p>
+  </header>
+
+  <div class="app-grid">
+    <div class="panel controls-panel">
+
+      <div class="field-group">
+        <h2>Imagem</h2>
+        <div class="upload-row">
+          <label class="file-btn">Escolher imagem<input type="file" id="fileInput" accept="image/*"></label>
+          <span class="sub-note">ou arraste / cole (Ctrl+V)</span>
+        </div>
+        <div class="points-box" id="pointsBox" tabindex="0" aria-label="Clique na imagem para marcar um detalhe">
+          <div class="pt-wrap"><img id="thumb" alt="Imagem enviada"><div class="points-layer" id="pointsLayer"></div></div>
+          <div class="drop-hint" id="dropHint">Solte a imagem aqui</div>
+        </div>
+        <p class="hint-text" id="pointsHint">Clique na imagem para marcar os detalhes que a janela vai mostrar (olhos, boca, um brinco…). Clique num número para tirar.</p>
+        <div class="row-between">
+          <span class="sub-note" id="pointsCount"></span>
+          <button type="button" class="link-btn" id="btnClearPoints">Limpar marcações</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <h2>Cores</h2>
+        <div class="pal-grid" id="paletteGrid" role="radiogroup" aria-label="Combinação de cores"></div>
+      </div>
+
+      <div class="field-group">
+        <h2>Formato</h2>
+        <div class="preset-row" id="presetRow">
+          <button type="button" class="preset-btn" data-w="1920" data-h="1080" aria-pressed="true">Slide 1920×1080</button>
+          <button type="button" class="preset-btn" data-w="1080" data-h="1080">Quadrado 1080×1080</button>
+          <button type="button" class="preset-btn" data-w="1080" data-h="1920">Story 1080×1920</button>
+          <button type="button" class="preset-btn" data-w="1600" data-h="280">Faixa 1600×280</button>
+        </div>
+        <div class="custom-dims">
+          <input type="number" id="customW" value="1920" min="200" max="3000" step="10">
+          <span>×</span>
+          <input type="number" id="customH" value="1080" min="120" max="3000" step="10">
+          <span>px</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <h2>Janela</h2>
+        <div class="slider-row">
+          <div class="top"><span>Tamanho da janela nos detalhes</span><b id="smallVal">22%</b></div>
+          <input type="range" id="smallSlider" min="0.1" max="0.45" step="0.01" value="0.22">
+        </div>
+        <div class="slider-row">
+          <div class="top"><span>Tamanho da janela aberta</span><b id="largeVal">62%</b></div>
+          <input type="range" id="largeSlider" min="0.35" max="0.8" step="0.01" value="0.62">
+        </div>
+        <div class="slider-row">
+          <div class="top"><span>Aproximação nos detalhes</span><b id="zoomVal">4.0×</b></div>
+          <input type="range" id="zoomSlider" min="1.5" max="8" step="0.1" value="4">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <h2>Tempo</h2>
+        <div class="slider-row">
+          <div class="top"><span>Tempo em cada detalhe</span><b id="detailVal">0.6s</b></div>
+          <input type="range" id="detailSlider" min="200" max="1500" step="50" value="600">
+        </div>
+        <div class="slider-row">
+          <div class="top"><span>Abrir e fechar a janela</span><b id="moveVal">0.6s</b></div>
+          <input type="range" id="moveSlider" min="300" max="1500" step="50" value="600">
+        </div>
+        <div class="slider-row">
+          <div class="top"><span>Tempo com a imagem inteira</span><b id="fullVal">1.5s</b></div>
+          <input type="range" id="fullSlider" min="300" max="4000" step="100" value="1500">
+        </div>
+      </div>
+
+    </div>
+
+    <div class="panel preview-panel">
+      <div class="canvas-frame">
+        <canvas id="stage" width="1920" height="1080"></canvas>
+      </div>
+
+      <div class="player-bar">
+        <button class="player-btn" id="btnRestart" title="Reiniciar" aria-label="Reiniciar">⟲</button>
+        <button class="player-btn player-btn-main" id="btnPlayPause" title="Pausar" aria-label="Pausar">❚❚</button>
+        <div class="player-progress"><div class="player-progress-track"><div class="player-progress-fill" id="playerProgressFill"></div></div></div>
+        <div class="player-time" id="playerTime">0:00 / 0:00</div>
+      </div>
+
+      <div class="field-group" style="gap:12px;">
+        <h2>Exportar</h2>
+        <div class="seg" role="radiogroup" aria-label="O que vai dentro da janela">
+          <label><input type="radio" name="mode" value="image" checked><span>Com a imagem</span></label>
+          <label><input type="radio" name="mode" value="hole"><span>Janela transparente</span></label>
+        </div>
+        <p class="hint-text" id="modeHint"></p>
+        <div class="two-col">
+          <div>
+            <label class="sub" for="fpsSelect">Quadros por segundo</label>
+            <select id="fpsSelect">
+              <option value="15">15 fps (GIF mais leve)</option>
+              <option value="20" selected>20 fps</option>
+              <option value="30">30 fps (mais fluido)</option>
+            </select>
+          </div>
+          <div>
+            <label class="sub" for="gifScale">Tamanho do GIF</label>
+            <select id="gifScale">
+              <option value="1">Tamanho total</option>
+              <option value="0.5" selected>Metade (mais leve)</option>
+            </select>
+          </div>
+        </div>
+        <div class="export-row">
+          <button class="primary" id="btnGif">Baixar GIF</button>
+          <button class="primary" id="btnVideo">Baixar vídeo</button>
+          <button class="secondary" id="btnPng">Quadro atual (PNG)</button>
+          <button class="secondary" id="btnPngOpen">Janela aberta (PNG)</button>
+        </div>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-label" id="progressLabel">—</div>
+        </div>
+        <div class="status-note" id="statusNote"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Minimal, dependency-free animated GIF encoder
+   (median-cut quantizer + classic GIF LZW encoder, no worker)
+   ========================================================= */
+(function () {
+  "use strict";
+  function ByteWriter() { this.bytes = []; }
+  ByteWriter.prototype.byte = function (b) { this.bytes.push(b & 0xff); };
+  ByteWriter.prototype.bytesRaw = function (arr) { for (var i = 0; i < arr.length; i++) this.bytes.push(arr[i] & 0xff); };
+  ByteWriter.prototype.str = function (s) { for (var i = 0; i < s.length; i++) this.bytes.push(s.charCodeAt(i) & 0xff); };
+  ByteWriter.prototype.short = function (n) { this.bytes.push(n & 0xff, (n >> 8) & 0xff); };
+  ByteWriter.prototype.toUint8Array = function () { return new Uint8Array(this.bytes); };
+
+  function buildPalette(histogram, maxColors) {
+    var entries = [];
+    histogram.forEach(function (count, key) {
+      entries.push({ r: (key >> 16) & 255, g: (key >> 8) & 255, b: key & 255, count: count });
+    });
+    if (entries.length <= maxColors) return entries.map(function (e) { return [e.r, e.g, e.b]; });
+
+    function rangeOf(bucket, ch) {
+      var lo = 255, hi = 0;
+      for (var i = 0; i < bucket.length; i++) { var v = bucket[i][ch]; if (v < lo) lo = v; if (v > hi) hi = v; }
+      return hi - lo;
+    }
+    var buckets = [entries.map(function (e) { return [e.r, e.g, e.b, e.count]; })];
+    function widestChannel(bucket) {
+      var rr = rangeOf(bucket, 0), rg = rangeOf(bucket, 1), rb = rangeOf(bucket, 2);
+      if (rr >= rg && rr >= rb) return 0;
+      if (rg >= rr && rg >= rb) return 1;
+      return 2;
+    }
+    while (buckets.length < maxColors) {
+      var bestIdx = -1, bestScore = -1;
+      for (var i = 0; i < buckets.length; i++) {
+        if (buckets[i].length < 2) continue;
+        var ch = widestChannel(buckets[i]);
+        var score = rangeOf(buckets[i], ch);
+        if (score > bestScore) { bestScore = score; bestIdx = i; }
+      }
+      if (bestIdx === -1 || bestScore <= 0) break;
+      var bucket = buckets[bestIdx];
+      var ch = widestChannel(bucket);
+      bucket.sort(function (a, b) { return a[ch] - b[ch]; });
+      var total = 0;
+      for (var i = 0; i < bucket.length; i++) total += bucket[i][3];
+      var half = total / 2, acc = 0, splitAt = 1;
+      for (var i = 0; i < bucket.length; i++) { acc += bucket[i][3]; if (acc >= half) { splitAt = i + 1; break; } }
+      if (splitAt <= 0) splitAt = 1;
+      if (splitAt >= bucket.length) splitAt = bucket.length - 1;
+      buckets.splice(bestIdx, 1, bucket.slice(0, splitAt), bucket.slice(splitAt));
+    }
+    return buckets.map(function (bucket) {
+      var r = 0, g = 0, b = 0, total = 0;
+      for (var i = 0; i < bucket.length; i++) { var c = bucket[i][3]; r += bucket[i][0] * c; g += bucket[i][1] * c; b += bucket[i][2] * c; total += c; }
+      if (total === 0) total = 1;
+      return [Math.round(r / total), Math.round(g / total), Math.round(b / total)];
+    });
+  }
+
+  function makeIndexer(palette) {
+    var cache = new Map();
+    return function (r, g, b) {
+      var key = (r << 16) | (g << 8) | b;
+      var idx = cache.get(key);
+      if (idx !== undefined) return idx;
+      var best = 0, bestDist = Infinity;
+      for (var i = 0; i < palette.length; i++) {
+        var p = palette[i];
+        var dr = p[0] - r, dg = p[1] - g, db = p[2] - b;
+        var d = dr * dr + dg * dg + db * db;
+        if (d < bestDist) { bestDist = d; best = i; }
+      }
+      cache.set(key, best);
+      return best;
+    };
+  }
+
+  function lzwEncode(indexStream, colorDepth, out) {
+    var initCodeSize = Math.max(2, colorDepth);
+    out.byte(initCodeSize);
+    var clearCode = 1 << initCodeSize;
+    var eoiCode = clearCode + 1;
+    var codeSize, nextCode, maxCode, hashTable, codeTable;
+    var HSIZE = 5003;
+    function resetDict() {
+      codeSize = initCodeSize + 1;
+      nextCode = eoiCode + 1;
+      maxCode = (1 << codeSize);
+      hashTable = new Int32Array(HSIZE).fill(-1);
+      codeTable = new Int32Array(HSIZE).fill(-1);
+    }
+    var curAccum = 0, curBits = 0, blockBuf = [];
+    function flushBlock() { if (blockBuf.length > 0) { out.byte(blockBuf.length); out.bytesRaw(blockBuf); blockBuf = []; } }
+    function outputCode(code) {
+      curAccum |= (code << curBits); curBits += codeSize;
+      while (curBits >= 8) { blockBuf.push(curAccum & 0xff); if (blockBuf.length === 255) flushBlock(); curAccum >>= 8; curBits -= 8; }
+    }
+    function flushCodeBits() {
+      while (curBits > 0) { blockBuf.push(curAccum & 0xff); if (blockBuf.length === 255) flushBlock(); curAccum >>= 8; curBits -= 8; }
+      flushBlock();
+      out.byte(0);
+    }
+    resetDict();
+    outputCode(clearCode);
+    var n = indexStream.length;
+    if (n === 0) { outputCode(eoiCode); flushCodeBits(); return; }
+    var prefixCode = indexStream[0];
+    for (var i = 1; i < n; i++) {
+      var c = indexStream[i];
+      var key = ((prefixCode << 8) | c) & 0x7fffffff;
+      var h = (key * 2654435761) % HSIZE; if (h < 0) h += HSIZE;
+      var found = -1;
+      while (hashTable[h] !== -1) { if (hashTable[h] === key) { found = h; break; } h = (h + 1) % HSIZE; }
+      if (found !== -1) { prefixCode = codeTable[found]; continue; }
+      outputCode(prefixCode);
+      if (nextCode < 4096) {
+        hashTable[h] = key; codeTable[h] = nextCode;
+        if (nextCode === maxCode && codeSize < 12) { codeSize++; maxCode = (1 << codeSize); }
+        nextCode++;
+      } else { outputCode(clearCode); resetDict(); }
+      prefixCode = c;
+    }
+    outputCode(prefixCode);
+    outputCode(eoiCode);
+    flushCodeBits();
+  }
+
+  function GifWriter(width, height, opts) {
+    opts = opts || {};
+    this.width = width; this.height = height;
+    this.loop = opts.loop === undefined ? 0 : opts.loop;
+    this.out = new ByteWriter();
+    this._headerWritten = false;
+  }
+  GifWriter.prototype._writeHeaderIfNeeded = function (palette) {
+    if (this._headerWritten) return;
+    var out = this.out;
+    out.str("GIF89a"); out.short(this.width); out.short(this.height);
+    var colorCount = palette.length;
+    var bitsPerPixel = Math.max(1, Math.ceil(Math.log2(Math.max(2, colorCount))));
+    var tableSize = 1 << bitsPerPixel;
+    this.paletteBits = bitsPerPixel;
+    var packed = 0x80 | ((bitsPerPixel - 1) << 4) | (bitsPerPixel - 1);
+    out.byte(packed); out.byte(0); out.byte(0);
+    for (var i = 0; i < tableSize; i++) { var c = palette[i] || [0, 0, 0]; out.byte(c[0]); out.byte(c[1]); out.byte(c[2]); }
+    out.byte(0x21); out.byte(0xff); out.byte(0x0b); out.str("NETSCAPE2.0");
+    out.byte(0x03); out.byte(0x01); out.short(this.loop); out.byte(0x00);
+    this._headerWritten = true;
+  };
+  // transparentIndex (optional): palette index drawn as see-through. Each frame is then
+  // cleared before the next one (disposal 2) so transparent areas never keep old pixels.
+  GifWriter.prototype.addFrame = function (indices, delayCs, palette, transparentIndex) {
+    this._writeHeaderIfNeeded(palette);
+    var out = this.out;
+    var hasT = transparentIndex !== undefined && transparentIndex !== null;
+    out.byte(0x21); out.byte(0xf9); out.byte(4);
+    out.byte(hasT ? ((2 << 2) | 1) : (1 << 2));
+    out.short(delayCs); out.byte(hasT ? transparentIndex : 0); out.byte(0);
+    out.byte(0x2c); out.short(0); out.short(0); out.short(this.width); out.short(this.height); out.byte(0x00);
+    lzwEncode(indices, this.paletteBits, out);
+  };
+  GifWriter.prototype.finish = function () { this.out.byte(0x3b); return this.out.toUint8Array(); };
+
+  window.GifEnc = { buildPalette: buildPalette, makeIndexer: makeIndexer, GifWriter: GifWriter };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    fileInput: $('fileInput'), pointsBox: $('pointsBox'), thumb: $('thumb'), pointsLayer: $('pointsLayer'),
+    pointsCount: $('pointsCount'), pointsHint: $('pointsHint'), btnClearPoints: $('btnClearPoints'),
+    paletteGrid: $('paletteGrid'), presetRow: $('presetRow'), customW: $('customW'), customH: $('customH'),
+    smallSlider: $('smallSlider'), smallVal: $('smallVal'), largeSlider: $('largeSlider'), largeVal: $('largeVal'),
+    zoomSlider: $('zoomSlider'), zoomVal: $('zoomVal'),
+    detailSlider: $('detailSlider'), detailVal: $('detailVal'), moveSlider: $('moveSlider'), moveVal: $('moveVal'),
+    fullSlider: $('fullSlider'), fullVal: $('fullVal'),
+    stage: $('stage'), btnRestart: $('btnRestart'), btnPlayPause: $('btnPlayPause'),
+    playerProgressFill: $('playerProgressFill'), playerTime: $('playerTime'),
+    modeHint: $('modeHint'), fpsSelect: $('fpsSelect'), gifScale: $('gifScale'),
+    btnGif: $('btnGif'), btnVideo: $('btnVideo'), btnPng: $('btnPng'), btnPngOpen: $('btnPngOpen'),
+    progressWrap: $('progressWrap'), progressFill: $('progressFill'), progressLabel: $('progressLabel'),
+    statusNote: $('statusNote')
+  };
+  var ctx = els.stage.getContext('2d');
+
+  // ---- palettes (same set as the Colchetes tab; here only background + brackets are used) ----
+  var C = { night: '#0D1A40', blue: '#096AC9', light: '#C6E3F5', cream: '#FFF9EF', tint1: '#9CC1E8', tint2: '#6CA3DE' };
+  var PALETTES = [
+    { id: 'camazuleno', name: 'Camazuleno night', strip: [C.night, C.blue, C.light], bg: C.night, bracket: C.blue },
+    { id: 'baunilha', name: 'Baunilha ink', strip: [C.cream, C.blue, C.night], bg: C.cream, bracket: C.blue },
+    { id: 'full', name: 'Full palette', strip: [C.night, C.blue, C.light, C.cream], bg: C.night, bracket: C.light },
+    { id: 'hortensia', name: 'Hortênsia air', strip: [C.cream, C.light, C.blue], bg: C.cream, bracket: C.blue },
+    { id: 'ceruleo-tints', name: 'Cerúleo tints', strip: [C.tint1, C.tint2, C.blue], bg: C.tint1, bracket: C.blue },
+    { id: 'deep', name: 'Deep blue', strip: [C.night, C.blue], bg: C.night, bracket: C.blue },
+    { id: 'soft', name: 'Soft morning', strip: [C.cream, C.light, C.tint1], bg: C.cream, bracket: C.tint1 },
+    { id: 'ceruleo-light', name: 'Cerúleo to light', strip: [C.blue, C.light, C.cream], bg: C.blue, bracket: C.light }
+  ];
+  var palette = PALETTES[0];
+
+  // Bracket silhouette, same as the Colchetes tab: measured on a grid where the bracket
+  // is 9 cells tall. Thick stem, thin arms. Here it scales with the window.
+  var BRACKET = { cells: 9, stem: 0.532, arm: 0.192, width: 1.418 };
+  var V_PAD = 0.09; // space above/below the picture, as a share of the bracket height
+
+  // ---- state ----
+  var source = null;          // canvas holding the (downscaled) picture
+  var usingPlaceholder = true;
+  var points = [];            // [{x,y}] 0..1 over the picture
+  var AUTO_POINTS = [{ x: 0.32, y: 0.36 }, { x: 0.68, y: 0.34 }, { x: 0.5, y: 0.62 }, { x: 0.25, y: 0.7 }];
+  var MAX_POINTS = 8;
+
+  function getMode() { return document.querySelector('input[name="mode"]:checked').value; }
+  function getCfg() {
+    return {
+      small: parseFloat(els.smallSlider.value),
+      large: parseFloat(els.largeSlider.value),
+      zoom: parseFloat(els.zoomSlider.value),
+      detail: parseInt(els.detailSlider.value, 10),
+      move: parseInt(els.moveSlider.value, 10),
+      full: parseInt(els.fullSlider.value, 10)
+    };
+  }
+  function activePoints() { return points.length ? points : AUTO_POINTS; }
+
+  // ---- placeholder picture (until the user sends one) ----
+  function makePlaceholder() {
+    var c = document.createElement('canvas'); c.width = 1600; c.height = 1000;
+    var g = c.getContext('2d');
+    var gr = g.createLinearGradient(0, 0, 1600, 1000);
+    gr.addColorStop(0, '#C6E3F5'); gr.addColorStop(0.55, '#6CA3DE'); gr.addColorStop(1, '#096AC9');
+    g.fillStyle = gr; g.fillRect(0, 0, 1600, 1000);
+    [[520, 380, 150, '#FFF9EF'], [1080, 360, 120, '#0D1A40'], [800, 640, 190, '#9CC1E8'], [400, 720, 90, '#0D1A40']].forEach(function (d) {
+      g.beginPath(); g.arc(d[0], d[1], d[2], 0, Math.PI * 2); g.fillStyle = d[3]; g.globalAlpha = 0.85; g.fill();
+    });
+    g.globalAlpha = 1;
+    g.fillStyle = '#0D1A40'; g.font = '56px "Tenor Sans", sans-serif'; g.textAlign = 'center';
+    g.fillText('Envie sua imagem', 800, 940);
+    return c;
+  }
+
+  function setSource(canvas, isPlaceholder) {
+    source = canvas;
+    usingPlaceholder = !!isPlaceholder;
+    els.thumb.src = canvas.toDataURL('image/jpeg', 0.85);
+    points = [];
+    renderPoints();
+    restart();
+  }
+
+  function loadFile(file) {
+    if (!file || !/^image\//.test(file.type)) { els.statusNote.textContent = 'Esse arquivo não é uma imagem.'; return; }
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    im.onload = function () {
+      var MAX = 2600, k = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      els.statusNote.textContent = '';
+      setSource(c, false);
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); els.statusNote.textContent = 'Não foi possível abrir essa imagem.'; };
+    im.src = url;
+  }
+
+  // ---- detail markers ----
+  function renderPoints() {
+    els.pointsLayer.innerHTML = '';
+    points.forEach(function (p, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pt'; b.textContent = i + 1;
+      b.style.left = (p.x * 100) + '%'; b.style.top = (p.y * 100) + '%';
+      b.title = 'Tirar o detalhe ' + (i + 1);
+      b.addEventListener('click', function (e) { e.stopPropagation(); points.splice(i, 1); renderPoints(); restart(); });
+      els.pointsLayer.appendChild(b);
+    });
+    els.pointsCount.textContent = points.length
+      ? points.length + (points.length === 1 ? ' detalhe marcado' : ' detalhes marcados')
+      : (usingPlaceholder ? '' : 'Nenhum detalhe marcado: usando pontos automáticos');
+    els.btnClearPoints.hidden = points.length === 0;
+  }
+  els.pointsBox.addEventListener('click', function (e) {
+    if (e.target.closest('.pt')) return;
+    var r = els.thumb.getBoundingClientRect();
+    if (!r.width) return;
+    var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return;
+    if (points.length >= MAX_POINTS) { els.statusNote.textContent = 'Até ' + MAX_POINTS + ' detalhes.'; return; }
+    points.push({ x: x, y: y });
+    renderPoints(); restart();
+  });
+  els.btnClearPoints.addEventListener('click', function () { points = []; renderPoints(); restart(); });
+
+  els.fileInput.addEventListener('change', function () { if (els.fileInput.files[0]) loadFile(els.fileInput.files[0]); els.fileInput.value = ''; });
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); els.pointsBox.classList.add('dragging'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); if (ev === 'drop' || !e.relatedTarget) els.pointsBox.classList.remove('dragging'); });
+  });
+  document.addEventListener('drop', function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
+  document.addEventListener('paste', function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type && items[i].type.indexOf('image/') === 0) { loadFile(items[i].getAsFile()); e.preventDefault(); return; }
+    }
+  });
+
+  // ---- geometry ----
+  function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // Crop of the picture shown when the window is open: the whole picture, cut to the window's shape.
+  function fullView(aspect) {
+    var iw = source.width, ih = source.height;
+    var w, h;
+    if (iw / ih > aspect) { h = ih; w = ih * aspect; } else { w = iw; h = iw / aspect; }
+    return { cx: iw / 2, cy: ih / 2, w: w };
+  }
+  // Crop around one marked detail, `drift` (0..1) adds a slow push-in while it holds.
+  function detailView(p, aspect, zoom, drift) {
+    var f = fullView(aspect);
+    var w = f.w / (zoom * (1 + 0.06 * drift)), h = w / aspect;
+    var cx = clamp(p.x * source.width, w / 2, source.width - w / 2);
+    var cy = clamp(p.y * source.height, h / 2, source.height - h / 2);
+    return { cx: cx, cy: cy, w: w };
+  }
+  function mixView(a, b, t) {
+    return { cx: a.cx + (b.cx - a.cx) * t, cy: a.cy + (b.cy - a.cy) * t, w: Math.exp(Math.log(a.w) + (Math.log(b.w) - Math.log(a.w)) * t) };
+  }
+
+  // Timeline: every detail (hard cuts) -> window opens to the whole picture -> holds -> closes
+  // back on the first detail. It ends where it starts, so it loops cleanly in a presentation.
+  function buildTimeline() {
+    var cfg = getCfg(), pts = activePoints(), segs = [], t = 0;
+    function push(type, dur, extra) { var s = { type: type, start: t, dur: dur }; for (var k in extra) s[k] = extra[k]; segs.push(s); t += dur; }
+    pts.forEach(function (p, i) { push('detail', cfg.detail, { i: i }); });
+    push('open', cfg.move, { from: pts.length - 1 });
+    push('full', cfg.full, {});
+    push('close', cfg.move, { to: 0 });
+    return { segs: segs, total: t, cfg: cfg, pts: pts };
+  }
+
+  // State at time t: window size (share of canvas width) + crop of the picture.
+  function stateAt(tl, t, aspect) {
+    var cfg = tl.cfg, seg = tl.segs[tl.segs.length - 1];
+    t = clamp(t, 0, tl.total);
+    for (var i = 0; i < tl.segs.length; i++) { if (t < tl.segs[i].start + tl.segs[i].dur) { seg = tl.segs[i]; break; } }
+    var f = clamp((t - seg.start) / seg.dur, 0, 1);
+    var full = fullView(aspect);
+    if (seg.type === 'detail') return { size: cfg.small, view: detailView(tl.pts[seg.i], aspect, cfg.zoom, f) };
+    if (seg.type === 'full') return { size: cfg.large, view: full };
+    var e = easeInOutCubic(f);
+    if (seg.type === 'open') {
+      return { size: cfg.small + (cfg.large - cfg.small) * e, view: mixView(detailView(tl.pts[seg.from], aspect, cfg.zoom, 1), full, e) };
+    }
+    return { size: cfg.large + (cfg.small - cfg.large) * e, view: mixView(full, detailView(tl.pts[seg.to], aspect, cfg.zoom, 0), e) };
+  }
+
+  // Draw one frame. mode 'image' = picture in the window, 'hole' = window left transparent.
+  function render(g, W, H, st, mode) {
+    var aspect = W / H;
+    var ww = W * st.size, wh = ww / aspect;
+    // keep the window (with its brackets) inside the canvas on very wide or tall formats
+    var bh = wh / (1 - 2 * V_PAD);
+    var cell = bh / BRACKET.cells, bw = cell * BRACKET.width;
+    var maxBh = H * 0.92, maxW = W * 0.96;
+    var k = Math.min(1, maxBh / bh, maxW / (ww + 2 * bw));
+    ww *= k; wh *= k; bh *= k; cell *= k; bw *= k;
+    var cx = W / 2, cy = H / 2;
+    var x0 = cx - ww / 2, y0 = cy - wh / 2;
+
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = palette.bg;
+    g.fillRect(0, 0, W, H);
+
+    if (mode === 'hole') {
+      g.clearRect(x0, y0, ww, wh);
+    } else {
+      var v = st.view, vh = v.w / aspect;
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(source, v.cx - v.w / 2, v.cy - vh / 2, v.w, vh, x0, y0, ww, wh);
+    }
+
+    var stem = cell * BRACKET.stem, arm = cell * BRACKET.arm, top = cy - bh / 2;
+    g.fillStyle = palette.bracket;
+    // left bracket: arm tips line up with the picture's edge
+    var lx = x0 - bw;
+    g.fillRect(lx, top, stem, bh);
+    g.fillRect(lx, top, bw, arm);
+    g.fillRect(lx, top + bh - arm, bw, arm);
+    var rx = x0 + ww;
+    g.fillRect(rx + bw - stem, top, stem, bh);
+    g.fillRect(rx, top, bw, arm);
+    g.fillRect(rx, top + bh - arm, bw, arm);
+  }
+
+  // ---- canvas size, palettes, controls ----
+  function getCanvasSize() { return { w: parseInt(els.customW.value, 10) || 1920, h: parseInt(els.customH.value, 10) || 1080 }; }
+  function applySize() { var s = getCanvasSize(); if (els.stage.width !== s.w) els.stage.width = s.w; if (els.stage.height !== s.h) els.stage.height = s.h; }
+
+  PALETTES.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'pal-card'; b.setAttribute('role', 'radio');
+    b.setAttribute('aria-checked', p === palette ? 'true' : 'false'); b.dataset.id = p.id;
+    var strip = document.createElement('div'); strip.className = 'pal-strip';
+    p.strip.forEach(function (c) { var sw = document.createElement('span'); sw.style.background = c; strip.appendChild(sw); });
+    var label = document.createElement('span'); label.textContent = p.name;
+    b.appendChild(strip); b.appendChild(label);
+    els.paletteGrid.appendChild(b);
+  });
+  els.paletteGrid.addEventListener('click', function (e) {
+    var btn = e.target.closest('.pal-card'); if (!btn) return;
+    palette = PALETTES.filter(function (p) { return p.id === btn.dataset.id; })[0] || PALETTES[0];
+    Array.prototype.forEach.call(els.paletteGrid.children, function (b) { b.setAttribute('aria-checked', b === btn ? 'true' : 'false'); });
+  });
+
+  els.presetRow.addEventListener('click', function (e) {
+    var btn = e.target.closest('.preset-btn'); if (!btn) return;
+    Array.prototype.forEach.call(els.presetRow.children, function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+    els.customW.value = btn.dataset.w; els.customH.value = btn.dataset.h;
+    applySize();
+  });
+  [els.customW, els.customH].forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      Array.prototype.forEach.call(els.presetRow.children, function (b) { b.setAttribute('aria-pressed', 'false'); });
+      applySize();
+    });
+  });
+
+  function bindSlider(sl, out, fmt, retime) {
+    sl.addEventListener('input', function () { out.textContent = fmt(parseFloat(sl.value)); if (retime) timeline = buildTimeline(); });
+  }
+  var pct = function (v) { return Math.round(v * 100) + '%'; }, secs = function (v) { return (v / 1000).toFixed(1) + 's'; };
+  bindSlider(els.smallSlider, els.smallVal, pct, true);
+  bindSlider(els.largeSlider, els.largeVal, pct, true);
+  bindSlider(els.zoomSlider, els.zoomVal, function (v) { return v.toFixed(1) + '×'; }, true);
+  bindSlider(els.detailSlider, els.detailVal, secs, true);
+  bindSlider(els.moveSlider, els.moveVal, secs, true);
+  bindSlider(els.fullSlider, els.fullVal, secs, true);
+
+  var MODE_HINTS = {
+    image: 'A foto vai junto no arquivo. Para o Google Slides, use o GIF (Inserir › Imagem). O vídeo precisa estar no Google Drive.',
+    hole: 'A janela sai vazada: no Google Slides, coloque o GIF por cima da sua foto (Organizar › Ordem › Trazer para frente) e ajuste a foto por trás da janela. Nesse modo a janela só abre e fecha, sem os cortes de detalhe; por isso não há vídeo (o Slides não aceita vídeo transparente).'
+  };
+  function syncMode() {
+    var m = getMode();
+    els.modeHint.textContent = MODE_HINTS[m];
+    els.btnVideo.disabled = m === 'hole' || exporting;
+    els.btnVideo.title = m === 'hole' ? 'Vídeo transparente não funciona no Google Slides; use o GIF' : '';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="mode"]'), function (r) { r.addEventListener('change', syncMode); });
+
+  // ---- player ----
+  var timeline = null, player = { playing: true, t: 0, last: null }, exporting = false;
+  function restart() { timeline = buildTimeline(); player.t = 0; player.last = null; }
+  function fmtTime(ms) { var s = Math.max(0, ms) / 1000, m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); }
+  function setPlayUI() {
+    els.btnPlayPause.textContent = player.playing ? '❚❚' : '►';
+    var l = player.playing ? 'Pausar' : 'Reproduzir';
+    els.btnPlayPause.title = l; els.btnPlayPause.setAttribute('aria-label', l);
+  }
+  function tick(now) {
+    if (!exporting && source) {
+      applySize();
+      if (!timeline) timeline = buildTimeline();
+      if (player.playing) {
+        if (player.last != null) player.t += now - player.last;
+        player.last = now;
+        if (player.t >= timeline.total) player.t = player.t % timeline.total; // loops, like it will in Slides
+      } else player.last = null;
+      var W = els.stage.width, H = els.stage.height;
+      render(ctx, W, H, stateAt(timeline, player.t, W / H), getMode());
+      els.playerTime.textContent = fmtTime(player.t) + ' / ' + fmtTime(timeline.total);
+      els.playerProgressFill.style.width = (clamp(player.t / timeline.total, 0, 1) * 100) + '%';
+    }
+    requestAnimationFrame(tick);
+  }
+  els.btnPlayPause.addEventListener('click', function () { player.playing = !player.playing; player.last = null; setPlayUI(); });
+  els.btnRestart.addEventListener('click', function () { player.t = 0; player.playing = true; player.last = null; setPlayUI(); });
+
+  // ---- export ----
+  function setProgress(on, p, label) {
+    els.progressWrap.classList.toggle('active', on);
+    els.progressFill.style.width = (p * 100).toFixed(1) + '%';
+    els.progressLabel.textContent = label || '';
+  }
+  function setExporting(on) {
+    exporting = on;
+    [els.btnGif, els.btnPng, els.btnPngOpen].forEach(function (b) { b.disabled = on; });
+    syncMode();
+    if (!on) player.last = null;
+  }
+  function yieldFrame() { return new Promise(function (r) { setTimeout(r, 0); }); }
+  async function saveFile(filename, blob) {
+    try {
+      var dl = (window.claude && window.claude.use) ? await window.claude.use('downloads') : null;
+      if (dl) { await dl.save({ filename: filename, data: blob }); els.statusNote.textContent = 'Arquivo salvo: ' + filename; return; }
+    } catch (err) { if (err && err.code === 'declined') { els.statusNote.textContent = 'Download cancelado.'; return; } }
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    els.statusNote.textContent = 'Arquivo salvo: ' + filename;
+  }
+  function baseName() { return getMode() === 'hole' ? 'colchetes-janela-transparente' : 'colchetes-imagem'; }
+
+  function canvasBlob(c) { return new Promise(function (r) { c.toBlob(r, 'image/png'); }); }
+  els.btnPng.addEventListener('click', async function () {
+    saveFile(baseName() + '-quadro.png', await canvasBlob(els.stage));
+  });
+  els.btnPngOpen.addEventListener('click', async function () {
+    var c = document.createElement('canvas'); c.width = els.stage.width; c.height = els.stage.height;
+    var tl = buildTimeline();
+    render(c.getContext('2d'), c.width, c.height, { size: tl.cfg.large, view: fullView(c.width / c.height) }, getMode());
+    saveFile(baseName() + '-aberta.png', await canvasBlob(c));
+  });
+
+  // GIF: rendered twice (once to pick the 256 colours, once to encode) so long or large
+  // animations never have to hold every frame in memory at the same time.
+  els.btnGif.addEventListener('click', async function () {
+    setExporting(true); setProgress(true, 0, 'Preparando…'); els.statusNote.textContent = '';
+    try {
+      var mode = getMode(), scale = parseFloat(els.gifScale.value), fps = parseInt(els.fpsSelect.value, 10);
+      var W = Math.max(2, Math.round(els.stage.width * scale)), H = Math.max(2, Math.round(els.stage.height * scale));
+      var tl = buildTimeline(), n = Math.max(1, Math.round(tl.total / (1000 / fps)));
+      var off = document.createElement('canvas'); off.width = W; off.height = H;
+      var g = off.getContext('2d', { willReadFrequently: true });
+      function frameData(i) { render(g, W, H, stateAt(tl, i * 1000 / fps, W / H), mode); return g.getImageData(0, 0, W, H).data; }
+
+      var hist = new Map(), step = Math.max(1, Math.floor(W * H / 20000));
+      var sampleEvery = Math.max(1, Math.floor(n / 40));
+      for (var i = 0; i < n; i += sampleEvery) {
+        var d = frameData(i);
+        for (var p = 0; p < d.length; p += 4 * step) {
+          if (d[p + 3] < 128) continue;
+          var key = (d[p] << 16) | (d[p + 1] << 8) | d[p + 2];
+          hist.set(key, (hist.get(key) || 0) + 1);
+        }
+        setProgress(true, (i / n) * 0.2, 'Escolhendo cores…'); await yieldFrame();
+      }
+      // make sure the two flat colours are exact
+      [palette.bg, palette.bracket].forEach(function (hex) { hist.set(parseInt(hex.slice(1), 16), 1e9); });
+      var transparent = mode === 'hole';
+      var pal = window.GifEnc.buildPalette(hist, transparent ? 255 : 256);
+      var tIndex = null;
+      if (transparent) { tIndex = pal.length; pal = pal.concat([[0, 0, 0]]); }
+      var indexer = window.GifEnc.makeIndexer(transparent ? pal.slice(0, tIndex) : pal);
+      var writer = new window.GifEnc.GifWriter(W, H, { loop: 0 });
+      var delay = Math.max(2, Math.round(100 / fps));
+      var idx = new Uint8Array(W * H);
+      for (var f = 0; f < n; f++) {
+        var buf = frameData(f);
+        for (var q = 0, j = 0; q < buf.length; q += 4, j++) {
+          idx[j] = (transparent && buf[q + 3] < 128) ? tIndex : indexer(buf[q], buf[q + 1], buf[q + 2]);
+        }
+        writer.addFrame(idx, delay, pal, tIndex);
+        if (f % 2 === 0) { setProgress(true, 0.2 + (f / n) * 0.8, 'Gerando GIF ' + (f + 1) + ' / ' + n); await yieldFrame(); }
+      }
+      setProgress(true, 1, 'Salvando…');
+      await saveFile(baseName() + '.gif', new Blob([writer.finish()], { type: 'image/gif' }));
+    } catch (err) {
+      console.error(err);
+      els.statusNote.textContent = 'Não foi possível gerar o GIF: ' + (err && err.message ? err.message : err);
+    } finally { setProgress(false, 0, ''); setExporting(false); }
+  });
+
+  els.btnVideo.addEventListener('click', async function () {
+    if (typeof MediaRecorder === 'undefined' || !els.stage.captureStream) { els.statusNote.textContent = 'Este navegador não permite gravar vídeo diretamente.'; return; }
+    setExporting(true); setProgress(true, 0, 'Gravando…'); els.statusNote.textContent = '';
+    try {
+      var tl = buildTimeline(), W = els.stage.width, H = els.stage.height, fps = parseInt(els.fpsSelect.value, 10);
+      var mimes = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+      var mime = mimes.find(function (m) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m); }) || '';
+      var ext = mime.indexOf('mp4') === 0 ? 'mp4' : 'webm';
+      render(ctx, W, H, stateAt(tl, 0, W / H), 'image');
+      var rec = new MediaRecorder(els.stage.captureStream(fps), mime ? { mimeType: mime, videoBitsPerSecond: 12e6 } : undefined);
+      var chunks = [];
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+      var done = new Promise(function (r) { rec.onstop = r; });
+      rec.start();
+      var start = performance.now();
+      await new Promise(function (resolve) {
+        function step(now) {
+          var el = now - start;
+          render(ctx, W, H, stateAt(tl, el, W / H), 'image');
+          setProgress(true, Math.min(1, el / tl.total), 'Gravando ' + (el / 1000).toFixed(1) + 's / ' + (tl.total / 1000).toFixed(1) + 's');
+          if (el < tl.total) requestAnimationFrame(step); else resolve();
+        }
+        requestAnimationFrame(step);
+      });
+      rec.stop(); await done;
+      setProgress(true, 1, 'Salvando…');
+      await saveFile(baseName() + '.' + ext, new Blob(chunks, { type: mime || 'video/webm' }));
+    } catch (err) {
+      console.error(err);
+      els.statusNote.textContent = 'Não foi possível gravar o vídeo: ' + (err && err.message ? err.message : err);
+    } finally { setProgress(false, 0, ''); setExporting(false); }
+  });
+
+  // ---- boot ----
+  syncMode();
+  setPlayUI();
+  function boot() { applySize(); setSource(makePlaceholder(), true); requestAnimationFrame(tick); }
+  if (document.fonts && document.fonts.load) document.fonts.load("56px 'Tenor Sans'").then(boot, boot); else boot();
+})();
+</script>
+</body>
+</html>
