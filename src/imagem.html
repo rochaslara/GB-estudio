@@ -364,7 +364,7 @@
 <div class="wrap">
   <header class="page">
     <h1>Imagem entre colchetes</h1>
-    <p>A foto fica parada atrás do fundo e a janela passeia por ela: passa pelos detalhes que você marcar, abre mostrando a imagem inteira e fecha de novo. Exporte com a foto ou com a janela transparente, para trocar a imagem no Google Slides.</p>
+    <p>A foto fica parada atrás do fundo, ocupando a tela toda, e a janela passeia por ela: passa pelos detalhes que você marcar, abre onde você escolher e fecha de novo. Exporte com a foto ou com a janela transparente, para trocar a imagem no Google Slides.</p>
   </header>
 
   <div class="app-grid">
@@ -466,7 +466,7 @@
       <div class="canvas-frame">
         <canvas id="stage" width="1920" height="1080"></canvas>
       </div>
-      <p class="hint-text" id="pathHint" hidden>Clique na prévia para adicionar paradas, na ordem em que a janela deve passar. Clique num número para selecionar e aperte Delete (ou “Apagar parada”) para tirar; arraste para mudar de lugar. Para escolher onde a imagem abre, arraste o marcador “abre aqui” (a foto vai junto, sempre no mesmo tamanho; perto da borda ela pode sair um pouco da tela) e escolha depois de qual parada ela abre. Os retângulos tracejados mostram a janela em cada parada e aberta.</p>
+      <p class="hint-text" id="pathHint" hidden>Clique na prévia para adicionar paradas, na ordem em que a janela deve passar. Clique num número para selecionar e aperte Delete (ou “Apagar parada”) para tirar; arraste para mudar de lugar. Para escolher onde a imagem abre, arraste o marcador “abre aqui”: só a abertura muda de lugar, as paradas e a foto ficam onde estão. Perto da borda, a janela aberta pode sair um pouco da tela e escolha depois de qual parada ela abre. Os retângulos tracejados mostram a janela em cada parada e aberta.</p>
 
       <div class="player-bar">
         <button class="player-btn" id="btnRestart" title="Reiniciar" aria-label="Reiniciar">⟲</button>
@@ -854,8 +854,8 @@
     var bh = wh / (1 - 2 * V_PAD), bw = bh / BRACKET.cells * BRACKET.width;
     var k = Math.min(1, (H * 0.92) / bh, (W * 0.96) / (ww + 2 * bw));
     ww *= k; wh *= k; bh *= k; bw *= k;
-    // Where it opens (dragged in "Desenhar caminho"). The size never changes while dragging;
-    // it can go past the edge of the canvas (the brackets get cropped there, like a bleed).
+    // Where it opens (dragged in "Desenhar caminho"). Its size never changes.
+    // Its centre can go anywhere on the canvas; near an edge the window bleeds off it.
     var cx = clamp(openPos.x, 0, 1) * W, cy = clamp(openPos.y, 0, 1) * H;
     return { x: cx - ww / 2, y: cy - wh / 2, w: ww, h: wh, nw: ww };
   }
@@ -864,18 +864,25 @@
   // Where the photo is drawn: covering the open window, centred.
   var openPos = { x: 0.5, y: 0.5 }; // centre of the open window, as fractions of the canvas
   function openCenter(W, H, cfg) { var L = openRect(W, H, cfg); return { x: (L.x + L.w / 2) / W, y: (L.y + L.h / 2) / H }; }
-  function photoRect(L) {
-    var iw = source.width, ih = source.height, sc = Math.max(L.w / iw, L.h / ih);
+  // The photo fills the whole canvas behind the background and never moves, so the stops
+  // and the opening spot are independent: moving one never moves anything else.
+  function photoRect(W, H) {
+    var iw = source.width, ih = source.height, sc = Math.max(W / iw, H / ih);
     var w = iw * sc, h = ih * sc;
-    return { x: L.x + (L.w - w) / 2, y: L.y + (L.h - h) / 2, w: w, h: h };
+    return { x: (W - w) / 2, y: (H - h) / 2, w: w, h: h };
+  }
+  // Limits for a closed window's centre so it and its brackets stay on the canvas.
+  function closedBounds(W, H, L, cfg) {
+    var sw = closedW(L, cfg), sh = sw * L.h / L.w, bh = sh / (1 - 2 * V_PAD), bw = bh / BRACKET.cells * BRACKET.width;
+    var mx = Math.min(W / 2, sw / 2 + bw + W * 0.01), my = Math.min(H / 2, bh / 2 + H * 0.01);
+    return { x0: mx, x1: W - mx, y0: my, y1: H - my };
   }
   // A marked point on the photo -> window centre on the canvas (kept inside the photo area),
   // as fractions of the canvas so the same route works at any export size.
   function pointToCanvas(p, W, H, cfg) {
-    var L = openRect(W, H, cfg), P = photoRect(L);
-    var sw = closedW(L, cfg), sh = sw * L.h / L.w;
-    var x = clamp(P.x + p.x * P.w, L.x + sw / 2, L.x + L.w - sw / 2);
-    var y = clamp(P.y + p.y * P.h, L.y + sh / 2, L.y + L.h - sh / 2);
+    var L = openRect(W, H, cfg), P = photoRect(W, H), B = closedBounds(W, H, L, cfg);
+    var x = clamp(P.x + p.x * P.w, B.x0, B.x1);
+    var y = clamp(P.y + p.y * P.h, B.y0, B.y1);
     return { x: x / W, y: y / H };
   }
 
@@ -934,7 +941,7 @@
     if (mode === 'hole') {
       g.clearRect(x0, y0, ww, wh);
     } else {
-      var Pr = photoRect(L);
+      var Pr = photoRect(W, H);
       g.save();
       g.beginPath(); g.rect(x0, y0, ww, wh); g.clip();
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
@@ -1000,7 +1007,7 @@
 
   var MODE_HINTS = {
     image: 'A foto vai junto no arquivo. Para o Google Slides, use o GIF (Inserir › Imagem). O vídeo precisa estar no Google Drive.',
-    hole: 'A janela sai vazada. No Google Slides: baixe também a “Janela aberta (PNG)” para usar de guia, coloque sua foto ocupando a área da janela aberta, ponha o GIF por cima (Organizar › Ordem › Trazer para frente) e o GIF passeia sobre a sua foto. Não há vídeo nesse modo porque o Slides não aceita vídeo transparente.'
+    hole: 'A janela sai vazada. No Google Slides: coloque sua foto ocupando o slide inteiro e ponha o GIF por cima (Organizar › Ordem › Trazer para frente); a janela passeia e abre sobre a sua foto. Não há vídeo nesse modo porque o Slides não aceita vídeo transparente.'
   };
   function syncMode() {
     var m = getMode();
@@ -1094,9 +1101,8 @@
   }
   // canvas px -> point on the photo (kept where the closed window can sit)
   function canvasToPhoto(x, y) {
-    var W = els.stage.width, H = els.stage.height, cfg = getCfg(), L = openRect(W, H, cfg), P = photoRect(L);
-    var sw = closedW(L, cfg), sh = sw * L.h / L.w;
-    x = clamp(x, L.x + sw / 2, L.x + L.w - sw / 2); y = clamp(y, L.y + sh / 2, L.y + L.h - sh / 2);
+    var W = els.stage.width, H = els.stage.height, cfg = getCfg(), L = openRect(W, H, cfg), P = photoRect(W, H), B = closedBounds(W, H, L, cfg);
+    x = clamp(x, B.x0, B.x1); y = clamp(y, B.y0, B.y1);
     return { x: (x - P.x) / P.w, y: (y - P.y) / P.h };
   }
   function stopsOnCanvas() {
@@ -1187,13 +1193,12 @@
 
   // Editing view: photo faded, the route, a dashed window at every stop, and the opening detour.
   function renderPathEditor(g, W, H) {
-    var cfg = getCfg(), L = openRect(W, H, cfg), P = photoRect(L);
+    var cfg = getCfg(), L = openRect(W, H, cfg), P = photoRect(W, H);
     var stops = stopsOnCanvas(), n = stops.length, oa = getOpenAfter(n);
     var u = W / 1000; // drawing unit that scales with the canvas
     g.clearRect(0, 0, W, H);
     g.fillStyle = palette.bg; g.fillRect(0, 0, W, H);
-    g.save(); g.beginPath(); g.rect(L.x, L.y, L.w, L.h); g.clip();
-    g.globalAlpha = 0.45; g.drawImage(source, P.x, P.y, P.w, P.h); g.globalAlpha = 1; g.restore();
+    g.globalAlpha = 0.4; g.drawImage(source, P.x, P.y, P.w, P.h); g.globalAlpha = 1;
     g.setLineDash([6 * u, 5 * u]); g.lineWidth = 1.5 * u; g.strokeStyle = palette.bracket;
     g.strokeRect(L.x, L.y, L.w, L.h);
     // windows at each stop
