@@ -337,7 +337,8 @@
   .pt{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;
       border:2px solid #fff;background:#096AC9;color:#fff;font:600 11.5px/1 'DM Sans',sans-serif;cursor:pointer;
       box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:0;}
-  .pt:hover{background:#B2452F;}
+  .pt:hover{filter:brightness(1.15);}
+  .pt.selected{background:#fff;color:#096AC9;border-color:#096AC9;box-shadow:0 0 0 3px rgba(9,106,201,.45);}
   .drop-hint{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:rgba(9,106,201,.82);color:#fff;font:600 14px/1.2 'DM Sans',sans-serif;}
   .points-box.dragging .drop-hint{display:flex;}
   .seg{display:flex;border:1px solid var(--border);border-radius:10px;padding:3px;background:var(--surface-sunken);gap:3px;}
@@ -379,7 +380,7 @@
           <div class="pt-wrap"><img id="thumb" alt="Imagem enviada"><div class="points-layer" id="pointsLayer"></div></div>
           <div class="drop-hint" id="dropHint">Solte a imagem aqui</div>
         </div>
-        <p class="hint-text" id="pointsHint">Clique na imagem para marcar, em ordem, os lugares por onde a janela passa (olhos, boca, um brinco…), ou use “Desenhar caminho” na prévia. Clique num número para tirar.</p>
+        <p class="hint-text" id="pointsHint">Clique na imagem para marcar, em ordem, os lugares por onde a janela passa (olhos, boca, um brinco…), ou use “Desenhar caminho” na prévia. Clique num número para selecionar e aperte Delete para tirar.</p>
         <div class="row-between">
           <span class="sub-note" id="pointsCount"></span>
           <button type="button" class="link-btn" id="btnClearPoints">Limpar marcações</button>
@@ -456,6 +457,7 @@
         <div class="path-tools" id="pathTools" hidden>
           <label class="sub inline" for="openSelect">Abre depois da parada</label>
           <select id="openSelect" class="small-select"></select>
+          <button type="button" class="secondary small" id="btnDeleteStop" disabled>Apagar parada</button>
           <button type="button" class="secondary small" id="btnCenterOpen">Abrir no centro</button>
           <button type="button" class="secondary small" id="btnUndo">Desfazer</button>
           <button type="button" class="secondary small" id="btnClearPath">Limpar</button>
@@ -464,7 +466,7 @@
       <div class="canvas-frame">
         <canvas id="stage" width="1920" height="1080"></canvas>
       </div>
-      <p class="hint-text" id="pathHint" hidden>Clique na prévia para adicionar paradas, na ordem em que a janela deve passar. Arraste um número para mudar de lugar e dê dois cliques para tirar. Para escolher onde a imagem abre, arraste o marcador “abre aqui” (a foto vai junto) e escolha depois de qual parada ela abre. Os retângulos tracejados mostram a janela em cada parada e aberta.</p>
+      <p class="hint-text" id="pathHint" hidden>Clique na prévia para adicionar paradas, na ordem em que a janela deve passar. Clique num número para selecionar e aperte Delete (ou “Apagar parada”) para tirar; arraste para mudar de lugar. Para escolher onde a imagem abre, arraste o marcador “abre aqui” (a foto vai junto) e escolha depois de qual parada ela abre. Os retângulos tracejados mostram a janela em cada parada e aberta.</p>
 
       <div class="player-bar">
         <button class="player-btn" id="btnRestart" title="Reiniciar" aria-label="Reiniciar">⟲</button>
@@ -743,6 +745,7 @@
     };
   }
   function activePoints() { return points.length ? points : AUTO_POINTS; }
+  var selected = -1; // selected stop (click a number); Delete removes it
   var openAt = null; // stop index chosen by the user to open after (null = automatic)
   // Automatic: after the middle stop (4 stops: after the 3rd, like the reference).
   function getOpenAfter(n) { return (openAt != null && openAt < n) ? openAt : Math.min(n - 1, Math.floor(n / 2)); }
@@ -767,7 +770,7 @@
     source = canvas;
     usingPlaceholder = !!isPlaceholder;
     els.thumb.src = canvas.toDataURL('image/jpeg', 0.85);
-    points = []; openAt = null; history = [];
+    points = []; openAt = null; history = []; selected = -1;
     renderPoints();
     restart();
   }
@@ -796,14 +799,17 @@
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'pt'; b.textContent = i + 1;
       b.style.left = (p.x * 100) + '%'; b.style.top = (p.y * 100) + '%';
-      b.title = 'Tirar o detalhe ' + (i + 1);
-      b.addEventListener('click', function (e) { e.stopPropagation(); points.splice(i, 1); renderPoints(); restart(); });
+      b.title = 'Selecionar o detalhe ' + (i + 1) + ' (Delete para tirar)';
+      if (i === selected) b.classList.add('selected');
+      b.addEventListener('click', function (e) { e.stopPropagation(); selectStop(i); });
       els.pointsLayer.appendChild(b);
     });
     els.pointsCount.textContent = points.length
       ? points.length + (points.length === 1 ? ' detalhe marcado' : ' detalhes marcados')
       : (usingPlaceholder ? '' : 'Nenhum detalhe marcado: usando pontos automáticos');
     els.btnClearPoints.hidden = points.length === 0;
+    if (selected >= activePoints().length) selected = -1;
+    var del = document.getElementById('btnDeleteStop'); if (del) del.disabled = selected < 0;
     if (typeof syncOpenSelect === 'function') syncOpenSelect();
   }
   els.pointsBox.addEventListener('click', function (e) {
@@ -816,7 +822,7 @@
     points.push({ x: x, y: y });
     renderPoints(); restart();
   });
-  els.btnClearPoints.addEventListener('click', function () { points = []; renderPoints(); restart(); });
+  els.btnClearPoints.addEventListener('click', function () { points = []; selected = -1; renderPoints(); restart(); });
 
   els.fileInput.addEventListener('change', function () { if (els.fileInput.files[0]) loadFile(els.fileInput.files[0]); els.fileInput.value = ''; });
   ['dragenter', 'dragover'].forEach(function (ev) {
@@ -848,12 +854,20 @@
     var bh = wh / (1 - 2 * V_PAD), bw = bh / BRACKET.cells * BRACKET.width;
     var k = Math.min(1, (H * 0.92) / bh, (W * 0.96) / (ww + 2 * bw));
     ww *= k; wh *= k; bh *= k; bw *= k;
-    // where it opens (chosen in "Desenhar caminho"), kept so the brackets stay on the canvas
-    var mx = ww / 2 + bw + W * 0.02, my = bh / 2 + H * 0.02;
-    var cx = mx < W - mx ? clamp(openPos.x * W, mx, W - mx) : W / 2;
-    var cy = my < H - my ? clamp(openPos.y * H, my, H - my) : H / 2;
-    return { x: cx - ww / 2, y: cy - wh / 2, w: ww, h: wh };
+    var nw = ww;                        // size set by the slider
+    var c1 = bw / ww, c2 = bh / ww;     // bracket width / height per unit of window width
+    var mxW = W * 0.02, mxH = H * 0.02;
+    // where it opens (dragged in "Desenhar caminho"). Near an edge the open window gets
+    // smaller so its brackets still fit; it never goes below 35% of the chosen size.
+    var minW = nw * 0.35;
+    var lx = Math.min(W / 2, minW * (0.5 + c1) + mxW), ly = Math.min(H / 2, minW * c2 / 2 + mxH);
+    var cx = clamp(openPos.x * W, lx, W - lx), cy = clamp(openPos.y * H, ly, H - ly);
+    var fitX = (Math.min(cx, W - cx) - mxW) / (0.5 + c1), fitY = (Math.min(cy, H - cy) - mxH) / (c2 / 2);
+    ww = Math.max(1, Math.min(nw, fitX, fitY)); wh = ww / aspect;
+    return { x: cx - ww / 2, y: cy - wh / 2, w: ww, h: wh, nw: nw };
   }
+  // Closed window width: from the slider, but never more than 60% of the open window.
+  function closedW(L, cfg) { return Math.min(L.nw * cfg.small, L.w * 0.6); }
   // Where the photo is drawn: covering the open window, centred.
   var openPos = { x: 0.5, y: 0.5 }; // centre of the open window, as fractions of the canvas
   function openCenter(W, H, cfg) { var L = openRect(W, H, cfg); return { x: (L.x + L.w / 2) / W, y: (L.y + L.h / 2) / H }; }
@@ -866,7 +880,7 @@
   // as fractions of the canvas so the same route works at any export size.
   function pointToCanvas(p, W, H, cfg) {
     var L = openRect(W, H, cfg), P = photoRect(L);
-    var sw = L.w * cfg.small, sh = L.h * cfg.small;
+    var sw = closedW(L, cfg), sh = sw * L.h / L.w;
     var x = clamp(P.x + p.x * P.w, L.x + sw / 2, L.x + L.w - sw / 2);
     var y = clamp(P.y + p.y * P.h, L.y + sh / 2, L.y + L.h - sh / 2);
     return { x: x / W, y: y / H };
@@ -915,8 +929,8 @@
   function render(g, W, H, st, mode, cfg) {
     cfg = cfg || getCfg();
     var L = openRect(W, H, cfg);
-    var sizeK = cfg.small + (1 - cfg.small) * st.open;
-    var ww = L.w * sizeK, wh = L.h * sizeK;
+    var cw = closedW(L, cfg);
+    var ww = cw + (L.w - cw) * st.open, wh = ww * L.h / L.w;
     var cx = st.c.x * W, cy = st.c.y * H;
     var x0 = cx - ww / 2, y0 = cy - wh / 2;
     var bh = wh / (1 - 2 * V_PAD), cell = bh / BRACKET.cells, bw = cell * BRACKET.width;
@@ -1088,7 +1102,7 @@
   // canvas px -> point on the photo (kept where the closed window can sit)
   function canvasToPhoto(x, y) {
     var W = els.stage.width, H = els.stage.height, cfg = getCfg(), L = openRect(W, H, cfg), P = photoRect(L);
-    var sw = L.w * cfg.small, sh = L.h * cfg.small;
+    var sw = closedW(L, cfg), sh = sw * L.h / L.w;
     x = clamp(x, L.x + sw / 2, L.x + L.w - sw / 2); y = clamp(y, L.y + sh / 2, L.y + L.h - sh / 2);
     return { x: (x - P.x) / P.w, y: (y - P.y) / P.h };
   }
@@ -1101,6 +1115,8 @@
     for (var i = stops.length - 1; i >= 0; i--) { var dx = stops[i].x - pt.x, dy = stops[i].y - pt.y; if (dx * dx + dy * dy <= r * r) return i; }
     return -1;
   }
+  function stopDist(pt, i) { var s0 = stopsOnCanvas()[i]; return Math.hypot(s0.x - pt.x, s0.y - pt.y); }
+  function openDist(pt) { var W = els.stage.width, H = els.stage.height, c = openCenter(W, H, getCfg()); return Math.hypot(c.x * W - pt.x, c.y * H - pt.y); }
   function hitOpen(pt) {
     var W = els.stage.width, H = els.stage.height, c = openCenter(W, H, getCfg()), r = 22 * pt.k;
     var dx = c.x * W - pt.x, dy = c.y * H - pt.y; return dx * dx + dy * dy <= r * r;
@@ -1111,15 +1127,16 @@
     if (!editing) return;
     var pt = canvasPoint(e), i = hitStop(pt);
     snapshot();
-    if (i < 0 && hitOpen(pt)) {
+    if (hitOpen(pt) && (i < 0 || openDist(pt) < stopDist(pt, i))) {
       var c0 = openCenter(els.stage.width, els.stage.height, getCfg());
       drag = { open: true, moved: false, dx: c0.x * els.stage.width - pt.x, dy: c0.y * els.stage.height - pt.y };
       els.stage.classList.add('dragging'); els.stage.setPointerCapture(e.pointerId); return;
     }
-    if (i >= 0) { ensureOwnPoints(); drag = { i: i, moved: false }; els.stage.classList.add('dragging'); els.stage.setPointerCapture(e.pointerId); return; }
+    if (i >= 0) { ensureOwnPoints(); selectStop(i); drag = { i: i, moved: false }; els.stage.classList.add('dragging'); els.stage.setPointerCapture(e.pointerId); return; }
     if (activePoints().length >= MAX_POINTS) { history.pop(); els.statusNote.textContent = 'Até ' + MAX_POINTS + ' paradas.'; return; }
     if (!points.length) points = []; // first click starts a new route of your own
     points.push(canvasToPhoto(pt.x, pt.y));
+    selected = points.length - 1;
     changed();
   });
   els.stage.addEventListener('pointermove', function (e) {
@@ -1138,18 +1155,31 @@
   function endDrag() { if (!drag) return; if (!drag.moved) history.pop(); drag = null; els.stage.classList.remove('dragging'); }
   els.stage.addEventListener('pointerup', endDrag);
   els.stage.addEventListener('pointercancel', endDrag);
-  els.stage.addEventListener('dblclick', function (e) {
-    if (!editing) return;
-    var i = hitStop(canvasPoint(e)); if (i < 0) return;
-    snapshot(); ensureOwnPoints(); points.splice(i, 1);
+  function selectStop(i) {
+    selected = i; renderPoints();
+    try { window.focus(); } catch (e) {}
+  }
+  function deleteSelected() {
+    if (selected < 0) return;
+    snapshot(); ensureOwnPoints();
+    var i = selected; points.splice(i, 1);
     if (openAt != null && openAt >= i) openAt = openAt > 0 ? openAt - 1 : null;
-    changed();
+    selected = points.length ? Math.min(i, points.length - 1) : -1;
+    if (!points.length) selected = -1;
+    changed(); restart();
+  }
+  document.getElementById('btnDeleteStop').addEventListener('click', deleteSelected);
+  document.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selected >= 0) { e.preventDefault(); deleteSelected(); }
+    else if (e.key === 'Escape' && selected >= 0) { selected = -1; renderPoints(); }
   });
   els.btnUndo.addEventListener('click', function () {
     var h = history.pop(); if (!h) return;
-    var o = JSON.parse(h); points = o.p; openAt = o.o; if (o.q) openPos = o.q; changed();
+    var o = JSON.parse(h); points = o.p; openAt = o.o; if (o.q) openPos = o.q; selected = -1; changed();
   });
-  els.btnClearPath.addEventListener('click', function () { snapshot(); points = []; openAt = null; changed(); });
+  els.btnClearPath.addEventListener('click', function () { snapshot(); points = []; openAt = null; selected = -1; changed(); });
   document.getElementById('btnCenterOpen').addEventListener('click', function () { snapshot(); openPos = { x: 0.5, y: 0.5 }; changed(); });
 
   Array.prototype.forEach.call(document.querySelectorAll('input[name="view"]'), function (r) {
@@ -1174,7 +1204,7 @@
     g.setLineDash([6 * u, 5 * u]); g.lineWidth = 1.5 * u; g.strokeStyle = palette.bracket;
     g.strokeRect(L.x, L.y, L.w, L.h);
     // windows at each stop
-    var sw = L.w * cfg.small, sh = L.h * cfg.small;
+    var sw = closedW(L, cfg), sh = sw * L.h / L.w;
     g.strokeStyle = 'rgba(255,255,255,0.7)';
     stops.forEach(function (s) { g.strokeRect(s.x - sw / 2, s.y - sh / 2, sw, sh); });
     // route: stop -> next, with a detour to the centre after the opening stop; back to the start
@@ -1200,7 +1230,7 @@
     });
     g.stroke();
     g.font = '600 ' + (13 * u) + 'px "DM Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
-    var lw = g.measureText('abre aqui · arraste').width + 14 * u, lh = 20 * u, ly = C.y + 18 * u;
+    var lw = g.measureText('abre aqui · arraste').width + 14 * u, lh = 20 * u, ly = C.y - 18 * u - lh;
     g.fillStyle = palette.bracket; g.beginPath();
     if (g.roundRect) g.roundRect(C.x - lw / 2, ly, lw, lh, lh / 2); else g.rect(C.x - lw / 2, ly, lw, lh);
     g.fill();
@@ -1208,6 +1238,12 @@
     // numbered stops
     g.textBaseline = 'middle';
     stops.forEach(function (s, i) {
+      if (i === selected && points.length) {
+        g.beginPath(); g.arc(s.x, s.y, 22 * u, 0, Math.PI * 2);
+        g.lineWidth = 3 * u; g.strokeStyle = '#FFFFFF'; g.stroke();
+        g.beginPath(); g.arc(s.x, s.y, 25 * u, 0, Math.PI * 2);
+        g.lineWidth = 2 * u; g.strokeStyle = palette.bracket; g.stroke();
+      }
       g.beginPath(); g.arc(s.x, s.y, 15 * u, 0, Math.PI * 2);
       g.fillStyle = i === oa ? palette.bracket : '#FFFFFF'; g.fill();
       g.lineWidth = 2.5 * u; g.strokeStyle = palette.bracket; g.stroke();
