@@ -466,7 +466,7 @@
       <div class="canvas-frame">
         <canvas id="stage" width="1920" height="1080"></canvas>
       </div>
-      <p class="hint-text" id="pathHint" hidden>Clique na prévia para adicionar paradas, na ordem em que a janela deve passar. Clique num número para selecionar e aperte Delete (ou “Apagar parada”) para tirar; arraste para mudar de lugar. Para escolher onde a imagem abre, arraste o marcador “abre aqui” (a foto vai junto) e escolha depois de qual parada ela abre. Os retângulos tracejados mostram a janela em cada parada e aberta.</p>
+      <p class="hint-text" id="pathHint" hidden>Clique na prévia para adicionar paradas, na ordem em que a janela deve passar. Clique num número para selecionar e aperte Delete (ou “Apagar parada”) para tirar; arraste para mudar de lugar. Para escolher onde a imagem abre, arraste o marcador “abre aqui” (a foto vai junto, sempre no mesmo tamanho; perto da borda ela pode sair um pouco da tela) e escolha depois de qual parada ela abre. Os retângulos tracejados mostram a janela em cada parada e aberta.</p>
 
       <div class="player-bar">
         <button class="player-btn" id="btnRestart" title="Reiniciar" aria-label="Reiniciar">⟲</button>
@@ -854,17 +854,10 @@
     var bh = wh / (1 - 2 * V_PAD), bw = bh / BRACKET.cells * BRACKET.width;
     var k = Math.min(1, (H * 0.92) / bh, (W * 0.96) / (ww + 2 * bw));
     ww *= k; wh *= k; bh *= k; bw *= k;
-    var nw = ww;                        // size set by the slider
-    var c1 = bw / ww, c2 = bh / ww;     // bracket width / height per unit of window width
-    var mxW = W * 0.02, mxH = H * 0.02;
-    // where it opens (dragged in "Desenhar caminho"). Near an edge the open window gets
-    // smaller so its brackets still fit; it never goes below 35% of the chosen size.
-    var minW = nw * 0.35;
-    var lx = Math.min(W / 2, minW * (0.5 + c1) + mxW), ly = Math.min(H / 2, minW * c2 / 2 + mxH);
-    var cx = clamp(openPos.x * W, lx, W - lx), cy = clamp(openPos.y * H, ly, H - ly);
-    var fitX = (Math.min(cx, W - cx) - mxW) / (0.5 + c1), fitY = (Math.min(cy, H - cy) - mxH) / (c2 / 2);
-    ww = Math.max(1, Math.min(nw, fitX, fitY)); wh = ww / aspect;
-    return { x: cx - ww / 2, y: cy - wh / 2, w: ww, h: wh, nw: nw };
+    // Where it opens (dragged in "Desenhar caminho"). The size never changes while dragging;
+    // it can go past the edge of the canvas (the brackets get cropped there, like a bleed).
+    var cx = clamp(openPos.x, 0, 1) * W, cy = clamp(openPos.y, 0, 1) * H;
+    return { x: cx - ww / 2, y: cy - wh / 2, w: ww, h: wh, nw: ww };
   }
   // Closed window width: from the slider, but never more than 60% of the open window.
   function closedW(L, cfg) { return Math.min(L.nw * cfg.small, L.w * 0.6); }
