@@ -145,6 +145,10 @@
     text-transform:uppercase;
   }
 
+  .custom-toggle{align-self:flex-start;}
+  .custom-colors{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-sunken);}
+  .custom-colors .sub-note{margin:0;}
+  .pal-card.custom-active{border-style:dashed;}
   .pal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   .pal-card{
     display:flex;flex-direction:column;gap:6px;padding:6px 6px 7px;
@@ -385,6 +389,12 @@
       <div class="field-group">
         <h2>Cores</h2>
         <div class="pal-grid" id="paletteGrid" role="radiogroup" aria-label="Combinação de cores"></div>
+        <button type="button" class="link-btn custom-toggle" id="btnCustomColors" aria-expanded="false">Personalizar cores</button>
+        <div class="custom-colors" id="customColors" hidden>
+          <div class="color-row"><span class="name">Fundo</span><div class="swatch-input"><input type="color" data-role="bg" aria-label="Fundo"><input type="text" data-role-hex="bg" maxlength="7" spellcheck="false" aria-label="Fundo (hex)"></div></div>
+          <div class="color-row"><span class="name">Colchetes</span><div class="swatch-input"><input type="color" data-role="bracket" aria-label="Colchetes"><input type="text" data-role-hex="bracket" maxlength="7" spellcheck="false" aria-label="Colchetes (hex)"></div></div>
+          <p class="sub-note">Começa com as cores da combinação escolhida. Clique numa combinação para voltar a ela.</p>
+        </div>
       </div>
 
       <div class="field-group">
@@ -446,6 +456,7 @@
         <div class="path-tools" id="pathTools" hidden>
           <label class="sub inline" for="openSelect">Abre depois da parada</label>
           <select id="openSelect" class="small-select"></select>
+          <button type="button" class="secondary small" id="btnCenterOpen">Abrir no centro</button>
           <button type="button" class="secondary small" id="btnUndo">Desfazer</button>
           <button type="button" class="secondary small" id="btnClearPath">Limpar</button>
         </div>
@@ -453,7 +464,7 @@
       <div class="canvas-frame">
         <canvas id="stage" width="1920" height="1080"></canvas>
       </div>
-      <p class="hint-text" id="pathHint" hidden>Clique na prévia para adicionar paradas, na ordem em que a janela deve passar. Arraste um número para mudar de lugar e dê dois cliques para tirar. O retângulo tracejado mostra o tamanho da janela em cada parada; a linha mostra o caminho, incluindo a ida ao centro onde ela abre.</p>
+      <p class="hint-text" id="pathHint" hidden>Clique na prévia para adicionar paradas, na ordem em que a janela deve passar. Arraste um número para mudar de lugar e dê dois cliques para tirar. Para escolher onde a imagem abre, arraste o marcador “abre aqui” (a foto vai junto) e escolha depois de qual parada ela abre. Os retângulos tracejados mostram a janela em cada parada e aberta.</p>
 
       <div class="player-bar">
         <button class="player-btn" id="btnRestart" title="Reiniciar" aria-label="Reiniciar">⟲</button>
@@ -836,10 +847,16 @@
     var aspect = W / H, ww = W * cfg.large, wh = ww / aspect;
     var bh = wh / (1 - 2 * V_PAD), bw = bh / BRACKET.cells * BRACKET.width;
     var k = Math.min(1, (H * 0.92) / bh, (W * 0.96) / (ww + 2 * bw));
-    ww *= k; wh *= k;
-    return { x: (W - ww) / 2, y: (H - wh) / 2, w: ww, h: wh };
+    ww *= k; wh *= k; bh *= k; bw *= k;
+    // where it opens (chosen in "Desenhar caminho"), kept so the brackets stay on the canvas
+    var mx = ww / 2 + bw + W * 0.02, my = bh / 2 + H * 0.02;
+    var cx = mx < W - mx ? clamp(openPos.x * W, mx, W - mx) : W / 2;
+    var cy = my < H - my ? clamp(openPos.y * H, my, H - my) : H / 2;
+    return { x: cx - ww / 2, y: cy - wh / 2, w: ww, h: wh };
   }
   // Where the photo is drawn: covering the open window, centred.
+  var openPos = { x: 0.5, y: 0.5 }; // centre of the open window, as fractions of the canvas
+  function openCenter(W, H, cfg) { var L = openRect(W, H, cfg); return { x: (L.x + L.w / 2) / W, y: (L.y + L.h / 2) / H }; }
   function photoRect(L) {
     var iw = source.width, ih = source.height, sc = Math.max(L.w / iw, L.h / ih);
     var w = iw * sc, h = ih * sc;
@@ -884,7 +901,7 @@
     t = clamp(t, 0, tl.total);
     for (var i = 0; i < tl.segs.length; i++) { if (t < tl.segs[i].start + tl.segs[i].dur) { seg = tl.segs[i]; break; } }
     var f = clamp((t - seg.start) / seg.dur, 0, 1), e = easeInOutCubic(f);
-    var C = { x: 0.5, y: 0.5 };
+    var C = openCenter(W, H, cfg);
     function P(k) { return k === 'c' ? C : pointToCanvas(tl.pts[k], W, H, cfg); }
     function mix(a, b, u) { return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u }; }
     if (seg.type === 'hold') return { c: P(seg.a), open: 0 };
@@ -1015,9 +1032,39 @@
   els.btnPlayPause.addEventListener('click', function () { player.playing = !player.playing; player.last = null; setPlayUI(); });
   els.btnRestart.addEventListener('click', function () { player.t = 0; player.playing = true; player.last = null; setPlayUI(); });
 
+
+  // ---- custom colours (on top of the palettes) ----
+  (function () {
+    var box = document.getElementById('customColors'), toggle = document.getElementById('btnCustomColors');
+    var ROLES = ['bg','bracket'];
+    function q(sel) { return box.querySelector(sel); }
+    function fill(p) { ROLES.forEach(function (r) { q('[data-role="' + r + '"]').value = p[r].toLowerCase(); q('[data-role-hex="' + r + '"]').value = p[r].toUpperCase(); }); }
+    function apply() {
+      var p = { id: 'custom', name: 'Personalizada' };
+      ROLES.forEach(function (r) { p[r] = q('[data-role="' + r + '"]').value.toUpperCase(); });
+      palette = p;
+      Array.prototype.forEach.call(els.paletteGrid.children, function (b) { b.setAttribute('aria-checked', 'false'); });
+      
+    }
+    toggle.addEventListener('click', function () {
+      var open = box.hidden; box.hidden = !open; toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.textContent = open ? 'Fechar cores personalizadas' : 'Personalizar cores';
+      if (open) fill(palette);
+    });
+    ROLES.forEach(function (r) {
+      var pick = q('[data-role="' + r + '"]'), hex = q('[data-role-hex="' + r + '"]');
+      pick.addEventListener('input', function () { hex.value = pick.value.toUpperCase(); apply(); });
+      hex.addEventListener('input', function () {
+        var v = hex.value.trim(); if (v[0] !== '#') v = '#' + v;
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) { pick.value = v.toLowerCase(); apply(); }
+      });
+    });
+    // picking a palette card refreshes the pickers so they always start from what's on screen
+    els.paletteGrid.addEventListener('click', function () { if (!box.hidden) setTimeout(function () { fill(palette); }, 0); });
+  })();
   // ---- path editor (draw the route right on the preview) ----
   var editing = false, drag = null, history = [];
-  function snapshot() { history.push(JSON.stringify({ p: points, o: openAt })); if (history.length > 60) history.shift(); }
+  function snapshot() { history.push(JSON.stringify({ p: points, o: openAt, q: openPos })); if (history.length > 60) history.shift(); }
   function changed() { renderPoints(); syncOpenSelect(); timeline = buildTimeline(); }
 
   function syncOpenSelect() {
@@ -1054,12 +1101,21 @@
     for (var i = stops.length - 1; i >= 0; i--) { var dx = stops[i].x - pt.x, dy = stops[i].y - pt.y; if (dx * dx + dy * dy <= r * r) return i; }
     return -1;
   }
+  function hitOpen(pt) {
+    var W = els.stage.width, H = els.stage.height, c = openCenter(W, H, getCfg()), r = 22 * pt.k;
+    var dx = c.x * W - pt.x, dy = c.y * H - pt.y; return dx * dx + dy * dy <= r * r;
+  }
   function ensureOwnPoints() { if (!points.length) points = AUTO_POINTS.map(function (p) { return { x: p.x, y: p.y }; }); }
 
   els.stage.addEventListener('pointerdown', function (e) {
     if (!editing) return;
     var pt = canvasPoint(e), i = hitStop(pt);
     snapshot();
+    if (i < 0 && hitOpen(pt)) {
+      var c0 = openCenter(els.stage.width, els.stage.height, getCfg());
+      drag = { open: true, moved: false, dx: c0.x * els.stage.width - pt.x, dy: c0.y * els.stage.height - pt.y };
+      els.stage.classList.add('dragging'); els.stage.setPointerCapture(e.pointerId); return;
+    }
     if (i >= 0) { ensureOwnPoints(); drag = { i: i, moved: false }; els.stage.classList.add('dragging'); els.stage.setPointerCapture(e.pointerId); return; }
     if (activePoints().length >= MAX_POINTS) { history.pop(); els.statusNote.textContent = 'Até ' + MAX_POINTS + ' paradas.'; return; }
     if (!points.length) points = []; // first click starts a new route of your own
@@ -1069,8 +1125,15 @@
   els.stage.addEventListener('pointermove', function (e) {
     if (!editing) return;
     var pt = canvasPoint(e);
+    if (drag && drag.open) {
+      drag.moved = true;
+      openPos = { x: clamp((pt.x + drag.dx) / els.stage.width, 0, 1), y: clamp((pt.y + drag.dy) / els.stage.height, 0, 1) };
+      // store where it really ended up (after keeping it on the canvas)
+      openPos = openCenter(els.stage.width, els.stage.height, getCfg());
+      timeline = buildTimeline(); return;
+    }
     if (drag) { drag.moved = true; points[drag.i] = canvasToPhoto(pt.x, pt.y); changed(); return; }
-    els.stage.classList.toggle('over-dot', hitStop(pt) >= 0);
+    els.stage.classList.toggle('over-dot', hitStop(pt) >= 0 || hitOpen(pt));
   });
   function endDrag() { if (!drag) return; if (!drag.moved) history.pop(); drag = null; els.stage.classList.remove('dragging'); }
   els.stage.addEventListener('pointerup', endDrag);
@@ -1084,9 +1147,10 @@
   });
   els.btnUndo.addEventListener('click', function () {
     var h = history.pop(); if (!h) return;
-    var o = JSON.parse(h); points = o.p; openAt = o.o; changed();
+    var o = JSON.parse(h); points = o.p; openAt = o.o; if (o.q) openPos = o.q; changed();
   });
   els.btnClearPath.addEventListener('click', function () { snapshot(); points = []; openAt = null; changed(); });
+  document.getElementById('btnCenterOpen').addEventListener('click', function () { snapshot(); openPos = { x: 0.5, y: 0.5 }; changed(); });
 
   Array.prototype.forEach.call(document.querySelectorAll('input[name="view"]'), function (r) {
     r.addEventListener('change', function () {
@@ -1114,23 +1178,33 @@
     g.strokeStyle = 'rgba(255,255,255,0.7)';
     stops.forEach(function (s) { g.strokeRect(s.x - sw / 2, s.y - sh / 2, sw, sh); });
     // route: stop -> next, with a detour to the centre after the opening stop; back to the start
-    var C = { x: W / 2, y: H / 2 };
-    g.setLineDash([]); g.lineWidth = 3 * u; g.strokeStyle = '#FFFFFF'; g.lineJoin = 'round';
+    var C = { x: L.x + L.w / 2, y: L.y + L.h / 2 };
+    g.setLineDash([]); g.lineJoin = 'round';
     g.beginPath(); g.moveTo(stops[0].x, stops[0].y);
     for (var i = 0; i < n; i++) {
       var nx = stops[(i + 1) % n];
       if (i === oa) g.lineTo(C.x, C.y);
       g.lineTo(nx.x, nx.y);
     }
+    g.lineWidth = 5.5 * u; g.strokeStyle = 'rgba(13,26,64,0.45)'; g.stroke(); // outline so it reads on light colours too
+    g.lineWidth = 3 * u; g.strokeStyle = '#FFFFFF'; g.stroke();
+    // handle where the window opens (drag it to move the open window)
+    g.beginPath(); g.arc(C.x, C.y, 13 * u, 0, Math.PI * 2);
+    g.fillStyle = palette.bracket; g.fill(); g.lineWidth = 2.5 * u; g.strokeStyle = '#FFFFFF'; g.stroke();
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 1.8 * u; g.beginPath();
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+      var ax = C.x + d[0] * 7 * u, ay = C.y + d[1] * 7 * u;
+      g.moveTo(C.x, C.y); g.lineTo(ax, ay);
+      g.moveTo(ax - d[1] * 2.5 * u - d[0] * 2.5 * u, ay - d[0] * 2.5 * u - d[1] * 2.5 * u); g.lineTo(ax, ay);
+      g.lineTo(ax + d[1] * 2.5 * u - d[0] * 2.5 * u, ay + d[0] * 2.5 * u - d[1] * 2.5 * u);
+    });
     g.stroke();
-    // centre marker where the window opens
-    g.fillStyle = palette.bracket; g.beginPath(); g.arc(C.x, C.y, 9 * u, 0, Math.PI * 2); g.fill();
     g.font = '600 ' + (13 * u) + 'px "DM Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
-    var lw = g.measureText('abre aqui').width + 14 * u, lh = 20 * u, ly = C.y + 14 * u;
+    var lw = g.measureText('abre aqui · arraste').width + 14 * u, lh = 20 * u, ly = C.y + 18 * u;
     g.fillStyle = palette.bracket; g.beginPath();
     if (g.roundRect) g.roundRect(C.x - lw / 2, ly, lw, lh, lh / 2); else g.rect(C.x - lw / 2, ly, lw, lh);
     g.fill();
-    g.fillStyle = '#FFFFFF'; g.fillText('abre aqui', C.x, ly + 3.5 * u);
+    g.fillStyle = '#FFFFFF'; g.fillText('abre aqui · arraste', C.x, ly + 3.5 * u);
     // numbered stops
     g.textBaseline = 'middle';
     stops.forEach(function (s, i) {
@@ -1141,7 +1215,7 @@
       g.fillText(String(i + 1), s.x, s.y + 0.5 * u);
     });
     if (!points.length) {
-      g.font = '500 ' + (15 * u) + 'px "DM Sans", sans-serif'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.textBaseline = 'bottom';
+      g.font = '500 ' + (15 * u) + 'px "DM Sans", sans-serif'; g.fillStyle = palette.bracket; g.textBaseline = 'bottom';
       g.fillText('Caminho automático: clique para começar o seu', W / 2, H - 12 * u);
     }
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -1179,7 +1253,7 @@
   els.btnPngOpen.addEventListener('click', async function () {
     var c = document.createElement('canvas'); c.width = els.stage.width; c.height = els.stage.height;
     var tl = buildTimeline();
-    render(c.getContext('2d'), c.width, c.height, { c: { x: 0.5, y: 0.5 }, open: 1 }, getMode(), tl.cfg);
+    render(c.getContext('2d'), c.width, c.height, { c: openCenter(c.width, c.height, tl.cfg), open: 1 }, getMode(), tl.cfg);
     saveFile(baseName() + '-aberta.png', await canvasBlob(c));
   });
 
